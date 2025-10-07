@@ -108,13 +108,16 @@ type
     fSectionBreak: Integer;
     fTableBreak: Integer;
     fCsvInvariant: Boolean;
+    fFncCsvInvariant: Boolean;
+    fFncExportEntered: Boolean;
     fReportFontInfo: FontInfo;
     fBadStyle: String;
     fNeutralStyle: String;
     fGoodStyle: String;
     fFncNormalizedWeights: Boolean;
     fFncShowNumericValues: Boolean;
-    fFncShowMarginals: Boolean;
+    fFncShowProperties: Boolean;
+    fFncShowDerivatives: Boolean;
     fCanMoveTabs: Boolean;
     fAttId: AttributeIdentification;
     fUseDexiStringValues: Boolean;
@@ -125,7 +128,8 @@ type
     method GetSelectedWeight(aIdx: Integer): Boolean;
   public
     class const MaxReports = 10;
-    class const MaxWeights = 4;
+    class const DefWeights = 4;
+    class const MaxWeights = 6;
     class const DefMaxColumns = 5;
     constructor;
     constructor (aSettings: DexiSettings);
@@ -133,6 +137,7 @@ type
     method Assign(aSettings: DexiSettings);
     method HasFullReports: Boolean;
     method HasFullWeights: Boolean;
+    method HasDefWeights: Boolean;
     method SelectReport(aIdx: Integer; aSel: Boolean);
     method SelectWeight(aIdx: Integer; aSel: Boolean);
     class method ValTypeString(aType: ValueStringType): String;
@@ -150,6 +155,8 @@ type
     property WeightsGlobal: Boolean read GetSelectedWeight(1) write begin SelectedWeight[1] := value; end;
     property WeightsLocalNormalized: Boolean read GetSelectedWeight(2) write begin SelectedWeight[2] := value; end;
     property WeightsGlobalNormalized: Boolean read GetSelectedWeight(3) write begin SelectedWeight[3] := value; end;
+    property ExtraWeightsLocal: Boolean read GetSelectedWeight(4) write begin SelectedWeight[4] := value; end;
+    property ExtraWeightsGlobal: Boolean read GetSelectedWeight(5) write begin SelectedWeight[5] := value; end;
     property Pagebreak: Boolean read fPagebreak write fPagebreak;
     property BadColor: ColorInfo read fBadColor write fBadColor;
     property NeutralColor: ColorInfo read fNeutralColor write fNeutralColor;
@@ -187,13 +194,16 @@ type
     property SectionBreak: Integer read fSectionBreak write fSectionBreak;
     property TableBreak: Integer read fTableBreak write fTableBreak;
     property CsvInvariant: Boolean read fCsvInvariant write fCsvInvariant;
+    property FncCsvInvariant: Boolean read fFncCsvInvariant write fFncCsvInvariant;
+    property FncExportEntered: Boolean read fFncExportEntered write fFncExportEntered;
     property ReportFontInfo: FontInfo read fReportFontInfo write fReportFontInfo;
     property BadStyle: String read fBadStyle write fBadStyle;
     property NeutralStyle: String read fNeutralStyle write fNeutralStyle;
     property GoodStyle: String read fGoodStyle write fGoodStyle;
     property FncNormalizedWeights: Boolean read fFncNormalizedWeights write fFncNormalizedWeights;
     property FncShowNumericValues: Boolean read fFncShowNumericValues write fFncShowNumericValues;
-    property FncShowMarginals: Boolean read fFncShowMarginals write fFncShowMarginals;
+    property FncShowProperties: Boolean read fFncShowProperties write fFncShowProperties;
+    property FncShowDerivatives: Boolean read fFncShowDerivatives write fFncShowDerivatives;
     property CanMoveTabs: Boolean read fCanMoveTabs write fCanMoveTabs;
     property AttId: AttributeIdentification read fAttId write fAttId;
     property UseDexiStringValues: Boolean read fUseDexiStringValues write fUseDexiStringValues;
@@ -329,7 +339,6 @@ type
     method SaveReports(XmlItem: XmlElement);
     method SaveChartParameters(XmlItem: XmlElement; aParameters: DexiChartParameters);
     method SetupEvaluator(aType: EvaluationType);
-    method ReportFormat: DexiReportFormat;
     method MigrateReports;
   public
     class method NewModel(aName: String := nil): DexiModel;
@@ -426,8 +435,13 @@ type
     method EditScaleAffects(aAtt: DexiAttribute): DexiObjectStrings;
     method CanAddValue(aAtt: DexiAttribute; aScl: DexiDiscreteScale; aFnc: DexiTabularFunction): Boolean;
     method CanDeleteValue(aScl: DexiDiscreteScale): Boolean;
+    method CanFlattenTables(aAtt: DexiAttribute; aInPlace: Boolean): Boolean;
+    method FlattenTables(aAtt: DexiAttribute; aInPlace: Boolean): DexiAttribute;
+    method CanDecomposeTable(aAtt: DexiAttribute; aDecomposer: DexMatrixDecomposer): Boolean;
+    method DecomposeTable(aAtt: DexiAttribute; aDecomposer: DexMatrixDecomposer): DexiAttribute;
 
     // Reports
+    method ReportFormat: DexiReportFormat;
     method NewModelReport: DexiModelReport;
     method NewStatisticsReport: DexiStatisticsReport;
     method NewAttributeTreeReport: DexiTreeReport;
@@ -439,6 +453,7 @@ type
     method NewAttributeReport: DexiAttributeReport;
     method NewAlternativesReport: DexiTreeAlternativesReport;
     method NewEvaluationReport: DexiTreeEvaluationReport;
+    method NewTabEvaluationReport: DexiTabEvaluationReport;
     method NewFunctionReport(aAtt: DexiAttribute; aFunct: DexiFunction := nil): DexiSingleFunctionReport;
     method NewComparisonReport(aAlt: Integer): DexiAlternativeComparisonReport;
     method NewSelectiveExplanationReport: DexiSelectiveExplanationReport;
@@ -615,7 +630,7 @@ begin
   fRptHtml := false;
   fDefBrowser := false;
   fSelectedReports := Values.IntSet(0, MaxReports - 1);
-  fSelectedWeights := Values.IntSet(0, MaxWeights - 1);
+  fSelectedWeights := Values.IntSet(0, DefWeights - 1);
   fPagebreak := false;
   fBadColor := new ColorInfo('FF0000');
   fNeutralColor := new ColorInfo('000000');
@@ -651,13 +666,16 @@ begin
   fSectionBreak := RptSection.BreakAll;
   fTableBreak := RptSection.BreakAll;
   fCsvInvariant := true;
+  fFncCsvInvariant := true;
+  fFncExportEntered := true;
   fReportFontInfo := FontInfo.DefaultFont;
   fBadStyle := 'B';
   fNeutralStyle := '';
   fGoodStyle := 'BI';
   fFncNormalizedWeights := true;
   fFncShowNumericValues := false;
-  fFncShowMarginals := false;
+  fFncShowProperties := false;
+  fFncShowDerivatives := false;
   fCanMoveTabs := true;
   fAttId := AttributeIdentification.Name;
   fUseDexiStringValues := false;
@@ -707,13 +725,16 @@ begin
   fSectionBreak := aSettings.SectionBreak;
   fTableBreak := aSettings.TableBreak;
   fCsvInvariant := aSettings.CsvInvariant;
+  fFncCsvInvariant := aSettings.FncCsvInvariant;
+  fFncExportEntered := aSettings.FncExportEntered;
   fReportFontInfo := new FontInfo(aSettings.ReportFontInfo);
   fBadStyle := aSettings.BadStyle;
   fNeutralStyle := aSettings.NeutralStyle;
   fGoodStyle := aSettings.GoodStyle;
   fFncNormalizedWeights := aSettings.FncNormalizedWeights;
   fFncShowNumericValues := aSettings.FncShowNumericValues;
-  fFncShowMarginals := aSettings.FncShowmarginals;
+  fFncShowProperties := aSettings.FncShowProperties;
+  fFncShowDerivatives := aSettings.FncShowDerivatives;
   fCanMoveTabs := aSettings.CanMoveTabs;
   fAttId := aSettings.AttId;
   fUseDexiStringValues := aSettings.UseDexiStringValues;
@@ -803,13 +824,16 @@ begin
     (fSectionBreak = lSettings.SectionBreak) and
     (fTableBreak = lSettings.TableBreak) and
     (fCsvInvariant = lSettings.CsvInvariant) and
+    (fFncCsvInvariant = lSettings.FncCsvInvariant) and
+    (fFncExportEntered = lSettings.FncExportEntered) and
     (fReportFontInfo.AsString = lSettings.ReportFontInfo.AsString) and
     (fBadStyle = lSettings.BadStyle) and
     (fNeutralStyle = lSettings.NeutralStyle) and
     (fGoodStyle = lSettings.GoodStyle) and
     (fFncNormalizedWeights = lSettings.FncNormalizedWeights) and
     (fFncShowNumericValues = lSettings.FncShowNumericValues) and
-    (fFncShowMarginals = lSettings.FncShowMarginals) and
+    (fFncShowProperties = lSettings.FncShowProperties) and
+    (fFncShowDerivatives = lSettings.FncShowDerivatives) and
     (fCanMoveTabs = lSettings.CanMoveTabs) and
     (fAttId = lSettings.AttId) and
     (fUseDexiStringValues = lSettings.UseDexiStringValues);
@@ -841,6 +865,11 @@ end;
 method DexiSettings.HasFullWeights: Boolean;
 begin
   result := Values.IntSetEq(fSelectedWeights, Values.IntSet(0, DexiSettings.MaxWeights - 1));
+end;
+
+method DexiSettings.HasDefWeights: Boolean;
+begin
+  result := Values.IntSetEq(fSelectedWeights, Values.IntSet(0, DexiSettings.DefWeights - 1));
 end;
 
 method DexiSettings.GetSelectedReport(aIdx: Integer): Boolean;
@@ -1138,6 +1167,8 @@ end;
 
 method DexiModel.GetAltValue(aIdx: Integer; aAtt: DexiAttribute): DexiValue;
 begin
+  if not(0 <= aIdx < aAtt.AltCount) then
+    aIdx := 0;
   result := aAtt.AltValue[aIdx];
 end;
 
@@ -2536,6 +2567,10 @@ begin
       Settings.WeightsLocalNormalized := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'GLOBNORMWEIGHTS' then
       Settings.WeightsGlobalNormalized := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'EXTRALOCWEIGHTS' then
+      Settings.ExtraWeightsLocal := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'EXTRAGLOBWEIGHTS' then
+      Settings.ExtraWeightsGlobal := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'PAGEBREAK' then
       begin
         Settings.Pagebreak := Utils.StrToBoolean(lItem.Value);
@@ -2581,8 +2616,10 @@ begin
       Settings.FncShowNumbers := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'SHOWNUMERICVALUES' then
       Settings.FncShowNumericValues := Utils.StrToBoolean(lItem.Value)
-    else if lItem.LocalName = 'SHOWMARGINALS' then
-      Settings.FncShowMarginals := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'SHOWPROPERTIES' then
+      Settings.FncShowProperties := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'SHOWDERIVATIVES' then
+      Settings.FncShowDerivatives := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'COMPLEX' then
       begin
         Settings.FncComplex := Utils.StrToBoolean(lItem.Value);
@@ -2615,6 +2652,10 @@ begin
       Settings.AltLevels := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'CSVINVARIANT' then
       Settings.CsvInvariant := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'FNCCSVINVARIANT' then
+      Settings.FncCsvInvariant := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'FNCEXPORTENTERED' then
+      Settings.FncExportEntered := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'FNCDATATYPE' then
       Settings.FncDataType := DexiSettings.ValStringType(lItem.Value)
     else if lItem.LocalName = 'FNCDATAALL' then
@@ -2723,8 +2764,10 @@ begin
       result.FncShowNumbers := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'SHOWNUMERICVALUES' then
       result.FncShowNumericValues := Utils.StrToBoolean(lItem.Value)
-    else if lItem.LocalName = 'SHOWMARGINALS' then
-      result.FncShowMarginals := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'SHOWPROPERTIES' then
+      result.FncShowProperties := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'SHOWDERIVATIVES' then
+      result.FncShowDerivatives := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'ENTEREDONLY' then
       result.FncEnteredOnly := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'FUNCTIONSTATUS' then
@@ -2742,6 +2785,10 @@ begin
       result.WeightsLocalNormalized := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'GLOBNORMWEIGHTS' then
       result.WeightsGlobalNormalized := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'EXTRALOCWEIGHTS' then
+      result.ExtraWeightsLocal := Utils.StrToBoolean(lItem.Value)
+    else if lItem.LocalName = 'EXTRAGLOBWEIGHTS' then
+      result.ExtraWeightsGlobal := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'USENORMWEIGHTS' then
       result.UseNormalizedWeights := Utils.StrToBoolean(lItem.Value)
     else if lItem.LocalName = 'DEEPCOMPARE' then
@@ -2881,7 +2928,9 @@ begin
     else if lItem.LocalName = 'RADARPOINT' then
       result.RadarPointRadius := Utils.StrToInt(lItem.Value)
     else if lItem.LocalName = 'LINEARPOINT' then
-      result.AbaconPointRadius := Utils.StrToInt(lItem.Value);
+      result.AbaconPointRadius := Utils.StrToInt(lItem.Value)
+    else if lItem.LocalName = 'COLORPALETTE' then
+      result.ColorPaletteName := lItem.Value;
 end;
 
 /// <summary>
@@ -3195,7 +3244,7 @@ begin
     SetItem.AddElement(new XmlElement withName('REPORTS') Value(Values.IntSetToStr(Settings.SelectedReports)));
   if Settings.UseReportHeader then
     SetItem.AddElement(new XmlElement withName('REPORTHEADING') Value(Utils.BooleanToStr(Settings.UseReportHeader)));
-  if not Settings.HasFullWeights then
+  if not Settings.HasDefWeights then
     SetItem.AddElement(new XmlElement withName('WEIGHTS') Value(Values.IntSetToStr(Settings.SelectedWeights))); // deprecated
   if not Settings.WeightsLocal then
     SetItem.AddElement(new XmlElement withName('LOCWEIGHTS') Value(Utils.BooleanToStr(Settings.WeightsLocal)));
@@ -3247,8 +3296,10 @@ begin
     SetItem.AddElement(new XmlElement withName('SHOWNUMBERS') Value(Utils.BooleanToStr(Settings.FncShowNumbers)));
   if Settings.FncShowNumericValues then
     SetItem.AddElement(new XmlElement withName('SHOWNUMERICVALUES') Value(Utils.BooleanToStr(Settings.FncShowNumericValues)));
-  if Settings.FncShowMarginals then
-    SetItem.AddElement(new XmlElement withName('SHOWMARGINALS') Value(Utils.BooleanToStr(Settings.FncShowMarginals)));
+  if Settings.FncShowProperties then
+    SetItem.AddElement(new XmlElement withName('SHOWPROPERTIES') Value(Utils.BooleanToStr(Settings.FncShowProperties)));
+  if Settings.FncShowDerivatives then
+    SetItem.AddElement(new XmlElement withName('SHOWDERIVATIVES') Value(Utils.BooleanToStr(Settings.FncShowDerivatives)));
   if not Settings.FncComplex then
     SetItem.AddElement(new XmlElement withName('COMPLEX') Value(Utils.BooleanToStr(Settings.FncComplex))); // deprecated
   if Settings.Representation <> DexiRptFunctionRepresentation.Complex then
@@ -3281,6 +3332,10 @@ begin
     SetItem.AddElement(new XmlElement withName('OPTLEVELS') Value(Utils.BooleanToStr(Settings.AltLevels)));
   if not Settings.CsvInvariant then
     SetItem.AddElement(new XmlElement withName('CSVINVARIANT') Value(Utils.BooleanToStr(Settings.CsvInvariant)));
+  if not Settings.FncCsvInvariant then
+    SetItem.AddElement(new XmlElement withName('FNCCSVINVARIANT') Value(Utils.BooleanToStr(Settings.FncCsvInvariant)));
+  if not Settings.FncExportEntered then
+    SetItem.AddElement(new XmlElement withName('FNCEXPORTENTERED') Value(Utils.BooleanToStr(Settings.FncExportEntered)));
   if Settings.FncDataType <> ValueStringType.One then
     SetItem.AddElement(new XmlElement withName('FNCDATATYPE') Value(DexiSettings.ValTypeString(Settings.FncDataType)));
   if not Settings.FncDataAll then
@@ -3409,8 +3464,10 @@ begin
     ParItem.AddElement(new XmlElement withName('SHOWNUMBERS') Value(Utils.BooleanToStr(aPar.FncShowNumbers)));
   if aPar.FncShowNumericValues <> fDefaultParameters.FncShowNumericValues then
     ParItem.AddElement(new XmlElement withName('SHOWNUMERICVALUES') Value(Utils.BooleanToStr(aPar.FncShowNumericValues)));
-  if aPar.FncShowMarginals <> fDefaultParameters.FncShowMarginals then
-    ParItem.AddElement(new XmlElement withName('SHOWMARGINALS') Value(Utils.BooleanToStr(aPar.FncShowMarginals)));
+  if aPar.FncShowProperties <> fDefaultParameters.FncShowProperties then
+    ParItem.AddElement(new XmlElement withName('SHOWPROPERTIES') Value(Utils.BooleanToStr(aPar.FncShowProperties)));
+  if aPar.FncShowDerivatives <> fDefaultParameters.FncShowDerivatives then
+    ParItem.AddElement(new XmlElement withName('SHOWDERIVATIVES') Value(Utils.BooleanToStr(aPar.FncShowDerivatives)));
   if aPar.FncEnteredOnly <> fDefaultParameters.FncEnteredOnly then
     ParItem.AddElement(new XmlElement withName('ENTEREDONLY') Value(Utils.BooleanToStr(aPar.FncEnteredOnly)));
   if aPar.FncStatus <> fDefaultParameters.FncStatus then
@@ -3569,6 +3626,8 @@ begin
     ChartItem.AddElement(new XmlElement withName('RADARPOINT') Value(Utils.IntToStr(aParameters.RadarPointRadius)));
   if aParameters.AbaconPointRadius <> fDefaultChartParameters.AbaconPointRadius then
     ChartItem.AddElement(new XmlElement withName('LINEARPOINT') Value(Utils.IntToStr(aParameters.AbaconPointRadius)));
+  if aParameters.ColorPaletteName <> "Default" then
+    ChartItem.AddElement(new XmlElement withName('COLORPALETTE') Value(aParameters.ColorPaletteName));
   fDefaultChartParameters := nil;
 end;
 
@@ -4211,6 +4270,212 @@ begin
 end;
 
 /// <summary>
+/// Is it possible to flatten decision tables in the 'aAtt' subtree?
+/// </summary>
+/// <param name="aAtt">Root DexiAttribute</param>
+/// <param name="aInPlace">Whether to replace the current subtree or add it to Model.Root</param>
+/// <returns>Boolean</returns>
+method DexiModel.CanFlattenTables(aAtt: DexiAttribute; aInPlace: Boolean): Boolean;
+begin
+  result := false;
+  if (aAtt:Funct = nil) or (aAtt.Funct is not DexiTabularFunction) then
+    exit;
+  var lInputs := aAtt.CollectBasicForExpansion;
+  if Utils.ListCount(lInputs) = 0 then
+    exit;
+  for each lAtt in lInputs do
+    if (lAtt.Scale = nil) or not aAtt.Scale.IsDistributable then
+      exit;
+  var lSpaceSize := DexiAttribute.SpaceSizeOf(lInputs);
+  if not (0 < lSpaceSize <= DexiTabularFunction.SpaceSizeLimit) then
+    exit;
+  if not aInPlace and not CanAddInputTo(Root) then
+    exit;
+  result := true;
+end;
+
+/// <summary>
+/// Flatten (join) decision tables subordinate to 'aAtt'.
+/// </summary>
+/// <param name="aAtt">Root DexiAttribute</param>
+/// <param name="aInPlace">Whether to replace the current subtree or add it to Model.Root</param>
+/// <returns>The root of a newly created subtree, consisting of 'aAtt' copy, new set of inputs and an expanded decision table.</returns>
+method DexiModel.FlattenTables(aAtt: DexiAttribute; aInPlace: Boolean): DexiAttribute;
+begin
+  result := nil;
+  if CanFlattenTables(aAtt, aInPlace) then
+    begin
+      var lNewAtt := new DexiAttribute(aAtt.Name, aAtt.Description);
+      lNewAtt.Scale := aAtt.Scale.CopyScale;
+      lNewAtt.CleanAltValues(AltCount);
+      var lInputs := aAtt.CollectBasicForExpansion;
+      for each lAtt in lInputs do
+        begin
+          var lInpAtt := CloneSubtree(lAtt);
+          lNewAtt.AddInput(lInpAtt);
+        end;
+      if not DexiTabularFunction.CanCreateOn(lNewAtt) then
+        exit nil;
+      var lFunct := new DexiTabularFunction(lNewAtt, Rounding := -1);
+      var lEvaluator := new DexiEvaluator(self, EvalType := EvaluationType.AsSet, PruneAt := lInputs);
+      var lAlt := new DexiAlternative;
+      for r := 0 to lFunct.Count - 1 do
+        begin
+          var lArgs := lFunct.ArgValues[r];
+          for i := 0 to lInputs.Count - 1 do
+            lAlt[lInputs[i]] := new DexiIntSingle(lArgs[i]);
+          lEvaluator.Evaluate(lAlt, aAtt);
+          var lEvalResult := lAlt[aAtt];
+          lFunct.RuleValue[r] := lEvalResult;
+          lFunct.RuleEntered[r] := true;
+        end;
+      lNewAtt.Funct := lFunct;
+      result := lNewAtt;
+    end;
+end;
+
+/// <summary>
+/// Is it possible to decompose tabular function of 'aAtt' according to 'aDecomposer'?
+/// </summary>
+/// <param name="aAtt">Root DexiAttribute</param>
+/// <param name="aDecomposer">Previously created DexMatrixDecomposer on 'aAtt'</param>
+/// <returns></returns>
+method DexiModel.CanDecomposeTable(aAtt: DexiAttribute; aDecomposer: DexMatrixDecomposer): Boolean;
+begin
+  var lFunct := aAtt:Funct;
+  result :=
+    (aDecomposer <> nil) and (aDecomposer.Matrix.Attribute = aAtt) and
+    (lFunct <> nil) and (lFunct is DexiTabularFunction) and (lFunct.ArgCount > 2) and
+    CanAddInputTo(Root);
+end;
+
+/// <summary>
+/// Decompose tabular function of 'aAtt' according to 'aDecomposer'.
+/// 'aDecomposer' indicates how to compose the value scale of the new subordinate
+/// attribute of 'aAtt', and which two input attributes to join in a subordinate table.
+/// and 
+/// </summary>
+/// <param name="aAtt">Root DexiAttribute</param>
+/// <param name="aDecomposer">Previously created DexMatrixDecomposer on 'aAtt'</param>
+/// <returns></returns>
+method DexiModel.DecomposeTable(aAtt: DexiAttribute; aDecomposer: DexMatrixDecomposer): DexiAttribute;
+var
+  lArg1, lArg2: Integer;
+  lInp1, lInp2: DexiAttribute;
+
+  method CreateNewJoinedAttribute: DexiAttribute;
+  begin
+    result := new DexiAttribute(lInp1.Name + "_" + lInp2.Name);
+    result.Description :=
+      if String.IsNullOrEmpty(lInp1.Description) then lInp2.Description
+      else if String.IsNullOrEmpty(lInp2.Description) then lInp1.Description
+      else lInp1.Description + " / " + lInp2.Description;
+    var lScale := new DexiDiscreteScale;
+    var lScale1 := lInp1.Scale as DexiDiscreteScale;
+    var lScale2 := lInp2.Scale as DexiDiscreteScale;
+    for c := 0 to aDecomposer.Count - 1 do
+      begin
+        var lPairs := aDecomposer.Decomposition[c];
+        var sb := new StringBuilder;
+        for p := 0 to lPairs.Count - 1 do
+          begin
+            var lPair := lPairs[p];
+            if p > 0 then sb.Append("; ");
+            sb.Append(lScale1.Names[lPair[0]]);
+            sb.Append("-");
+            sb.Append(lScale2.Names[lPair[1]]);
+          end;
+        lScale.AddValue(Utils.IntToStr(c + 1), sb.ToString);
+      end;
+    result.Scale := lScale;
+    result.CleanAltValues(AltCount);
+  end;
+
+  method CopyInputAttribute(aIdx: Integer): DexiAttribute;
+  begin
+    var lInp := aAtt.Inputs[aIdx];
+    result := new DexiAttribute(lInp.Name, lInp.Description);
+    result.Scale := lInp.Scale.CopyScale;
+    result.CopyAltValuesFrom(lInp);
+  end;
+
+  method CreateMainFunction(aRoot: DexiAttribute);
+  begin
+    if not DexiTabularFunction.CanCreateOn(aRoot) then
+      exit;
+    var lMatrix := aDecomposer.Matrix;
+    var lSrcFunct := lMatrix.Funct;
+    var lFunct := new DexiTabularFunction(aRoot, Rounding := -1);
+    for r := 0 to lSrcFunct.Count - 1 do
+      begin
+        var lSrcArgs := lSrcFunct.ArgValues[r];
+        var lValue := DexiValue.CopyValue(lSrcFunct.RuleValue[r]);
+        var lFncArgs := Utils.NewIntArray(aRoot.InpCount, -1);
+        var lPair := Utils.NewIntArray(2, -1);
+        var lPos := 1;
+        for i := low(lSrcArgs) to high(lSrcArgs) do
+          begin
+            var lEl := lSrcArgs[i];
+            if i = lMatrix.Arg1 then lPair[0] := lEl
+            else if i = lMatrix.Arg2 then lPair[1] := lEl
+            else
+              begin
+                lFncArgs[lPos] := lEl;
+                inc(lPos);
+              end;
+          end;
+        lFncArgs[0] := aDecomposer.ClassOf(lPair);
+        var lRuleIdx := lFunct.IndexOfRule(lFncArgs);
+        lFunct.RuleValue[lRuleIdx] := lValue;
+        lFunct.RuleEntered[lRuleIdx] := true;
+      end;
+    aRoot.Funct := lFunct;
+  end;
+
+  method CreateSubordinateFunction(aJoined: DexiAttribute);
+  begin
+    if not DexiTabularFunction.CanCreateOn(aJoined) then
+      exit;
+    var lFunct := new DexiTabularFunction(aJoined, Rounding := -1);
+    for c := 0 to aDecomposer.Count - 1 do
+      begin
+        var lPairs := aDecomposer.Decomposition[c];
+        for p := 0 to lPairs.Count - 1 do
+          begin
+            var lPair := lPairs[p];
+            var lRuleIdx := lFunct.IndexOfRule(lPair);
+            lFunct.RuleVal[lRuleIdx] := c;
+            lFunct.RuleEntered[lRuleIdx] := true;
+          end;
+      end;
+    aJoined.Funct := lFunct;
+  end;
+
+begin
+  result := nil;
+  if CanDecomposeTable(aAtt, aDecomposer) then
+    begin
+      var lRoot := new DexiAttribute(aAtt.Name, aAtt.Description);
+      lRoot.Scale := aAtt.Scale.CopyScale;
+      lRoot.CleanAltValues(AltCount);
+      lArg1 := aDecomposer.Matrix.Arg1;
+      lArg2 := aDecomposer.Matrix.Arg2;
+      lInp1 := aAtt.Inputs[lArg1];
+      lInp2 := aAtt.Inputs[lArg2];
+      var lJoined := CreateNewJoinedAttribute;
+      lRoot.AddInput(lJoined);
+      for i := 0 to aAtt.InpCount - 1 do
+        if (i <> lArg1) and (i <> lArg2) then
+          lRoot.AddInput(CopyInputAttribute(i));
+      lJoined.AddInput(CopyInputAttribute(lArg1));
+      lJoined.AddInput(CopyInputAttribute(lArg2));
+      CreateMainFunction(lRoot);
+      CreateSubordinateFunction(lJoined);
+      result := lRoot;
+    end;
+end;
+
+/// <summary>
 /// Check the correctness of model structure.
 /// </summary>
 /// <returns>DexiObjectStrings, containing found inconsistencies and errors.</returns>
@@ -4411,6 +4676,16 @@ begin
   lParameters.Columns := lParameters.SelectedColumns;
   result := new DexiTreeEvaluationReport(DexiString.REvaluationResults, lParameters, lFormat);
   result.Selected := Settings.SelectedReport[7];
+end;
+
+method DexiModel.NewTabEvaluationReport: DexiTabEvaluationReport;
+begin
+  var lFormat := ReportFormat;
+  var lParameters := new DexiReportParameters(self);
+  lParameters.Columns := lParameters.SelectedColumns;
+  lParameters.UnSelectAllAttributes;
+  lParameters.SelectAttributes(Root:AllInputs);
+  result := new DexiTabEvaluationReport(DexiString.REvaluationTable, lParameters, lFormat);
 end;
 
 method DexiModel.NewFunctionReport(aAtt: DexiAttribute; aFunct: DexiFunction := nil): DexiSingleFunctionReport;

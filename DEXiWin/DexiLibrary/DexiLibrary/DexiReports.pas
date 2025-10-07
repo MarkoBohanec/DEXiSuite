@@ -24,6 +24,7 @@
 // - DexiTreeAlternativesReport: specialization of 'DexiTreeReport' for presenting alternatives.
 // - DexiTreeQQEvaluationReport: specialization of 'DexiTreeReport' for presenting Qualitative-Quantitative evaluations.
 // - DexiTreeEvaluationReport: specialization of 'DexiTreeReport' for presenting evaluation results.
+// - DexiTabAEvaluationReport: presenting alternatives/evaluations in a tabular form.
 // - DexiFunctionsReport: report for presenting function summaries in a tabular form.
 // - DexiWeightsReport: report for presenting a table of weights (local, global + normalized).
 // - DexiSelectiveExplanationReport: report for presenting results of selective explanation.
@@ -71,7 +72,7 @@ type
   end;
 
 type
-  DexiRptFunctionRepresentation = public enum (Elementary, Complex, DecisionTree);
+  DexiRptFunctionRepresentation = public enum (Elementary, Complex, Bounds, DecisionTree);
 
 type
   DexiReportParameters = public class (DexiSelection)
@@ -89,10 +90,12 @@ type
     fAttDescription: Boolean;
     fAttScale: Boolean;
     fAttFunction: Boolean;
+    fAltDescription: Boolean;
     fFncShowWeights: Boolean;
     fFncShowNumbers: Boolean;
     fFncShowNumericValues: Boolean;
-    fFncShowMarginals: Boolean;
+    fFncShowProperties: Boolean;
+    fFncShowDerivatives: Boolean;
     fFncEnteredOnly: Boolean;
     fFncStatus: Boolean;
     fRepresentation: DexiRptFunctionRepresentation;
@@ -100,6 +103,8 @@ type
     fWeightsGlobal: Boolean;
     fWeightsLocalNormalized: Boolean;
     fWeightsGlobalNormalized: Boolean;
+    fExtraWeightsLocal: Boolean;
+    fExtraWeightsGlobal: Boolean;
     fMaxColumns: Integer;
     fEvalTrim: Integer;
     fUseNormalizedWeights: Boolean;
@@ -139,10 +144,12 @@ type
     property AttDescription: Boolean read fAttDescription write fAttDescription;
     property AttScale: Boolean read fAttScale write fAttScale;
     property AttFunction: Boolean read fAttFunction write fAttFunction;
+    property AltDescription: Boolean read fAltDescription write fAltDescription;
     property FncShowWeights: Boolean read fFncShowWeights write fFncShowWeights;
     property FncShowNumbers: Boolean read fFncShowNumbers write fFncShowNumbers;
     property FncShowNumericValues: Boolean read fFncShowNumericValues write fFncShowNumericValues;
-    property FncShowMarginals: Boolean read fFncShowMarginals write fFncShowMarginals;
+    property FncShowProperties: Boolean read fFncShowProperties write fFncShowProperties;
+    property FncShowDerivatives: Boolean read fFncShowDerivatives write fFncShowDerivatives;
     property FncEnteredOnly: Boolean read fFncEnteredOnly write fFncEnteredOnly;
     property FncStatus: Boolean read fFncStatus write fFncStatus;
     property Representation: DexiRptFunctionRepresentation read fRepresentation write fRepresentation;
@@ -150,6 +157,8 @@ type
     property WeightsGlobal: Boolean read fWeightsGlobal write fWeightsGlobal;
     property WeightsLocalNormalized: Boolean read fWeightsLocalNormalized write fWeightsLocalNormalized;
     property WeightsGlobalNormalized: Boolean read fWeightsGlobalNormalized write fWeightsGlobalNormalized;
+    property ExtraWeightsLocal: Boolean read fExtraWeightsLocal write fExtraWeightsLocal;
+    property ExtraWeightsGlobal: Boolean read fExtraWeightsGlobal write fExtraWeightsGlobal;
     property MaxColumns: Integer read fMaxColumns write fMaxColumns;
     property EvalTrim: Integer read fEvalTrim write fEvalTrim;
     property UseNormalizedWeights: Boolean read fUseNormalizedWeights write fUseNormalizedWeights;
@@ -199,8 +208,11 @@ type
     method WrScale(aSection: RptSection; aAtt: DexiAttribute);
     method WrFunction(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
     method WrTabularFunction(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
-    method WrFunctionStatus(aSection: RptSection; aAtt: DexiAttribute);
-    method WrFunctionMarginals(aSection: RptSection; aAtt: DexiAttribute);
+    method WrFunctionStatus(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+    method WrFunctionCharacteristics(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+    method WrFunctionAllWeights(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+    method WrFunctionMarginals(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+    method WrFunctionProperties(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
     method WrDiscretizeFunction(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
     fScaleStrings := new DexiScaleStrings;
   public
@@ -327,6 +339,20 @@ type
   end;
 
 type
+  DexiTabEvaluationReport = public class (DexiReport)
+  private
+  protected
+    method GetReportType: String; override;
+    method TabColumns(aTable: RptTable);
+    method TabHead(aTable: RptTable);
+    method TabAlt(aTable: RptTable; aAlt: Integer);
+  public
+    method MakeReport(aClear: Boolean := true); override;
+    property Alternatives: IntArray read Parameters:Columns write Parameters.Columns;
+    property Root: DexiAttribute read Parameters:Root write Parameters.Root;
+  end;
+
+type
   DexiFunctionsReport = public class (DexiReport)
   protected
     method GetReportType: String; override;
@@ -340,12 +366,18 @@ type
 
 type
   DexiWeightsReport = public class (DexiReport)
+  private
+    fWeights: DexiWeightTree;
+    fWeightTypes: List<DexiWeightType>;
+    fHeaders: List<String>;
+    fLocal: List<Boolean>;
   protected
     method GetReportType: String; override;
+    method AddColumn(aTable: RptTable; aType: DexiWeightType; aHead: String; aLocal: Boolean);
+    method AddWeight(aTable: RptTable; aType: DexiWeightType; aHeadLoc, aHeadGlob: String; aLocal, aGlobal: Boolean);
     method TabColumns(aTable: RptTable);
     method TabHead(aTable: RptTable);
-    method TabAtt(aTable: RptTable; aAtt: DexiAttribute; aWA, aWN: Float);
-    method CalcWeights(aAtt: DexiAttribute);
+    method TabAtt(aTable: RptTable; aAtt: DexiAttribute);
   public
     method MakeReport(aClear: Boolean := true); override;
     property Root: DexiAttribute read Parameters:Root write Parameters.Root;
@@ -547,6 +579,7 @@ begin
   fAttDescription := true;
   fAttScale := true;
   fAttFunction := true;
+  fAltDescription := true;
   fDeepCompare := true;
   fMinusSteps := 1;
   fPlusSteps := 1;
@@ -582,10 +615,12 @@ begin
   fAttDescription := aParameters.AttDescription;
   fAttScale := aParameters.AttScale;
   fAttFunction := aParameters.AttFunction;
+  fAltDescription := aParameters.AltDescription;
   fFncShowWeights := aParameters.FncShowWeights;
   fFncShowNumbers := aParameters.FncShowNumbers;
   fFncShowNumericValues := aParameters.FncShowNumericValues;
-  fFncShowMarginals := aParameters.FncShowMarginals;
+  fFncShowProperties := aParameters.FncShowProperties;
+  fFncShowDerivatives := aParameters.FncShowDerivatives;
   fFncEnteredOnly := aParameters.FncEnteredOnly;
   fFncStatus := aParameters.FncStatus;
   fRepresentation := aParameters.Representation;
@@ -593,6 +628,8 @@ begin
   fWeightsGlobal:= aParameters.WeightsGlobal;
   fWeightsLocalNormalized:= aParameters.WeightsLocalNormalized;
   fWeightsGlobalNormalized:= aParameters.WeightsGlobalNormalized;
+  fExtraWeightsLocal:= aParameters.ExtraWeightsLocal;
+  fExtraWeightsGlobal:= aParameters.ExtraWeightsGlobal;
   fMaxColumns := aParameters.MaxColumns;
   fEvalTrim := aParameters.EvalTrim;
   fUseNormalizedWeights := aParameters.UseNormalizedWeights;
@@ -621,13 +658,16 @@ begin
   fFncShowWeights := aSettings.FncShowWeights;
   fFncShowNumbers := aSettings.FncShowNumbers;
   fFncShowNumericValues := aSettings.FncShowNumericValues;
-  fFncShowMarginals := aSettings.FncShowMarginals;
+  fFncShowProperties := aSettings.FncShowProperties;
+  fFncShowDerivatives := aSettings.FncShowDerivatives;
   fFncEnteredOnly := aSettings.FncEnteredOnly;
   fFncStatus := aSettings.FncStatus;
   fWeightsLocal := aSettings.WeightsLocal;
   fWeightsGlobal := aSettings.WeightsGlobal;
   fWeightsLocalNormalized := aSettings.WeightsLocalNormalized;
   fWeightsGlobalNormalized := aSettings.WeightsGlobalNormalized;
+  fExtraWeightsLocal := aSettings.ExtraWeightsLocal;
+  fExtraWeightsGlobal := aSettings.ExtraWeightsGlobal;
   fMaxColumns := aSettings.MaxColumns;
   fEvalTrim := aSettings.EvalTrim;
   fUseNormalizedWeights := aSettings.FncNormalizedWeights;
@@ -707,6 +747,7 @@ begin
       'ALTERNATIVES': new DexiTreeAlternativesReport(aParameters, aFormat);
       'TREEEVAL':     new DexiTreeEvaluationReport(aParameters, aFormat);
       'TREEEVALQQ':   new DexiTreeQQEvaluationReport(aParameters, aFormat);
+      'TABEVAL':      new DexiTabEvaluationReport(aParameters, aFormat);
       'FUNCTIONS':    new DexiFunctionsReport(aParameters, aFormat);
       'WEIGHTS':      new DexiWeightsReport(aParameters, aFormat);
       'SELECTIVE':    new DexiSelectiveExplanationReport(aParameters, aFormat);
@@ -715,7 +756,7 @@ begin
       'TARGET':       new DexiTargetReport(aParameters, aFormat);
       'CHART':        new DexiChartReport(aParameters, aFormat);
       'REPORTS':      new DexiReportGroup(aParameters, aFormat);
-      else          nil;
+      else            nil;
     end;
   if result <> nil then
     result.ChartParameters := aChartParameters;
@@ -1106,13 +1147,28 @@ begin
 end;
 
 method DexiReport.WrTabularFunction(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
-var NumInfo: TabNumericInfo;
+var
+  NumInfo: TabNumericInfo;
+  MultiLin: DexiMultilinearModel;
 
   method MakeNumInfo(aFunct: DexiTabularFunction): TabNumericInfo;
   begin
     result :=
       if Parameters.FncShowNumericValues and (Parameters.Representation = DexiRptFunctionRepresentation.Elementary) then
         new TabNumericInfo(aFunct)
+      else
+        nil;
+  end;
+
+  method MakeMultiLin(aFunct: DexiTabularFunction): DexiMultilinearModel;
+  begin
+    result :=
+      if
+        (Parameters.Representation = DexiRptFunctionRepresentation.Elementary) and 
+        Parameters.FncShowDerivatives and 
+        aFunct.CanUseMultilinear
+      then
+        new DexiMultilinearModel(aFunct)
       else
         nil;
   end;
@@ -1124,6 +1180,15 @@ var NumInfo: TabNumericInfo;
     for i := 0 to aAtt.InpCount - 1 do
       aTable.AddColumn($'Input {i}');
     aTable.AddColumn('Value');
+    if NumInfo <> nil then
+      begin
+        if NumInfo.Linear then aTable.AddColumn('Linear');
+        if NumInfo.QQ1 then aTable.AddColumn('QQ1');
+        if NumInfo.QQ2 then aTable.AddColumn('QQ2');
+      end;
+    if MultiLin <> nil then
+      for i := 0 to aAtt.InpCount - 1 do
+        aTable.AddColumn($'d{i}');
   end;
 
   method TabHead(aTable: RptTable);
@@ -1156,6 +1221,9 @@ var NumInfo: TabNumericInfo;
             lCell.HIntAlign := RptAlign.Last;
           end;
       end;
+    if MultiLin <> nil then
+      for i := 0 to aAtt.InpCount - 1 do
+        lHead.NewCell.Wr('d ' + aAtt.Inputs[i]:Name, FormatTableHead);
     lHead.EndLiner;
   end;
 
@@ -1183,6 +1251,9 @@ var NumInfo: TabNumericInfo;
         if NumInfo.QQ2 then
           lWeights.NewCell;
       end;
+    if MultiLin <> nil then
+      for i := 0 to aAtt.InpCount - 1 do
+        lWeights.NewCell;
     lWeights.EndLiner;
   end;
 
@@ -1225,6 +1296,22 @@ var NumInfo: TabNumericInfo;
         aRow.NewCell;
   end;
 
+  method WrMultiLin(aFunct: DexiTabularFunction; aRule: Integer; aRow: RptRow);
+  require
+    MultiLin <> nil;
+  begin
+    var lIntArgs := aFunct.ArgValues[aRule];
+    var lFltArgs := Utils.IntToFltArray(lIntArgs);
+    var lDerivatives := MultiLin.Derivatives(lFltArgs);
+    for i := low(lDerivatives) to high(lDerivatives) do
+      begin
+        var lValue := lDerivatives[i];
+        var lCell := aRow.NewCell;
+        lCell.Wr(Utils.FltToStr(lValue, 2 {Parameters.FltDecimals}, false));
+        lCell.HIntAlign := RptAlign.Last;
+      end;
+  end;
+
   method WrElementaryRules(aTable: RptTable; aFunct: DexiTabularFunction);
   begin
     for r := 0 to aFunct.Count - 1 do
@@ -1242,6 +1329,8 @@ var NumInfo: TabNumericInfo;
           lRow.NewCell.Wr(fScaleStrings.ValueOnScaleComposite(aFunct.RuleValue[r], aAtt:Scale));
           if NumInfo <> nil then
             WrNumeric(aFunct, r, lRow);
+          if MultiLin <> nil then
+            WrMultiLin(aFunct, r, lRow);
         end;
   end;
 
@@ -1323,14 +1412,96 @@ var NumInfo: TabNumericInfo;
     WrNode(lDT.Root, 0);
   end;
 
+  method WrBoundaryRules(aFunct: DexiTabularFunction);
+  var
+    lLine: RptLine;
+    lTable: RptTable;
+
+    method NewLine;
+    begin
+      lLine := aSection.NewLine;
+    end;
+
+    method BoundTabColumns(aTable: RptTable);
+    begin
+      if Parameters.FncShowNumbers then
+        aTable.AddColumn('Number');
+      for i := 0 to aAtt.InpCount - 1 do
+        aTable.AddColumn($'Input {i}');
+      aTable.AddColumn('Value');
+    end;
+
+    method BoundTabHead(aTable: RptTable);
+    begin
+      var lHead := aTable.NewRow;
+      lHead.Liner;
+      if Parameters.FncShowNumbers then
+        lHead.NewCell;  // Number
+      for i := 0 to aAtt.InpCount - 1 do
+        lHead.NewCell.Wr(aAtt.Inputs[i]:Name, FormatTableHead);
+      lHead.NewCell.Wr(aAtt:Name, FormatTableHead);
+      lHead.EndLiner;
+    end;
+
+    method WrBound(aTable: RptTable; aFunct: DexiTabularFunction; aRuleIndex: Integer; aLine: Boolean := false);
+    begin
+      var lRow := aTable.NewRow;
+      if aLine then lRow.Liner;
+      if Parameters.FncShowNumbers then
+        begin
+          var lCell := lRow.NewCell;
+          lCell.Wr(Utils.IntToStr(aRuleIndex + 1), if aFunct.RuleEntered[aRuleIndex] then RptFormatSettings.BoldFormat else nil);
+          lCell.HIntAlign := RptAlign.Last;
+        end;
+      for i := 0 to aAtt.InpCount - 1 do
+        lRow.NewCell.Wr(fScaleStrings.ValueOnScaleComposite(aFunct.ArgVal[i, aRuleIndex], aAtt.Inputs[i]:Scale));
+      lRow.NewCell.Wr(fScaleStrings.ValueOnScaleComposite(aFunct.RuleValue[aRuleIndex], aAtt:Scale));
+      if aLine then lRow.EndLiner;
+    end;
+
+    method WrBounds(lBounds: IntMatrix; lHead: String);
+    begin
+      if (lBounds = nil) or (length(lBounds) = 0) then
+        exit;
+      NewLine;
+      lLine.Wr(lHead);
+      NewLine;
+      lTable := aSection.NewTable(lHead);
+      BoundTabColumns(lTable);
+      BoundTabHead(lTable);
+      for c := low(lBounds) to high(lBounds) do
+        begin
+          var lRules := lBounds[c];
+          if length(lRules) > 0 then
+            for r := low(lRules) to high(lRules) do
+              WrBound(lTable, aFunct, lRules[r], r = high(lRules));
+        end;
+      NewLine;
+    end;
+
+  begin
+    var lAll := not Parameters.FncEnteredOnly;
+    var lLower := aFunct.LowerBoundRules(lAll);
+    var lUpper := aFunct.UpperBoundRules(lAll);
+    WrBounds(lLower, DexiString.RLowerBounds);
+    WrBounds(lUpper, DexiString.RUpperBounds);
+    NewLine;
+  end;
+
 begin
   if aFunct = nil then
     aFunct := aAtt:Funct;
   var lFunct := aFunct as DexiTabularFunction;
   NumInfo := MakeNumInfo(lFunct);
+  MultiLin := MakeMultiLin(lFunct);
   if Parameters.Representation = DexiRptFunctionRepresentation.DecisionTree then
     begin
       WrDecisionTree(lFunct);
+      exit;
+    end;
+  if Parameters.Representation = DexiRptFunctionRepresentation.Bounds then
+    begin
+      WrBoundaryRules(lFunct);
       exit;
     end;
   var lTable := aSection.NewTable('Tabular function');
@@ -1344,9 +1515,11 @@ begin
     WrComplexRules(lTable, lFunct);
 end;
 
-method DexiReport.WrFunctionStatus(aSection: RptSection; aAtt: DexiAttribute);
+method DexiReport.WrFunctionStatus(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
 begin
-  var lFunct := aAtt.Funct as DexiTabularFunction;
+  if aFunct = nil then
+    aFunct := aAtt.Funct;
+  var lFunct := aFunct as DexiTabularFunction;
   var lStatus := lFunct.FunctionStatusReport;
   if lStatus.Count = 0 then
     exit;
@@ -1356,9 +1529,145 @@ begin
     lSection.NewLine.Wr(lItem);
 end;
 
-method DexiReport.WrFunctionMarginals(aSection: RptSection; aAtt: DexiAttribute);
+method DexiReport.WrFunctionCharacteristics(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+
+  method TabColumns(aTable: RptTable);
+  begin
+    aTable.AddColumn('Property');
+    aTable.AddColumn('Value');
+  end;
+
+  method TabHead(aTable: RptTable);
+  begin
+    var lHead := aTable.NewRow;
+    lHead.Liner;
+    lHead.NewCell.Wr(DexiString.RProperty, FormatTableHead);
+    var lCell := lHead.NewCell;
+    lCell.Wr(DexiString.RValue, FormatTableHead);
+    lCell.HIntAlign := RptAlign.Last;
+    lHead.EndLiner;
+  end;
+
+  method TabProperty(aTable: RptTable; aProperty, aValue: String; aLast: Boolean := false);
+  begin
+    var lRow := aTable.NewRow;
+    if aLast then
+      lRow.Liner;
+    var lCell := lRow.NewCell;
+    lCell.Wr(aProperty);
+    lCell := lRow.NewCell;
+    lCell.Wr(aValue);
+    lCell.HIntAlign := RptAlign.Last;
+    if aLast then
+      lRow.EndLiner;
+  end;
+
+  method Symmetricity(aFunct: DexiTabularFunction): String;
+  begin
+    var lAll := true;
+    var lPairs := new List<String>;
+    for a1 := 0 to aFunct.ArgCount - 2 do
+      for a2 := a1 + 1 to aFunct.ArgCount - 1 do
+        if aFunct.ArgIsSymmetricWith(a1, a2) then
+          lPairs.Add($"{aAtt.Inputs[a1]:Name}-{aAtt.Inputs[a2]:Name}")
+        else
+          lAll := false;
+    result :=
+      if lAll then DexiString.RYes
+      else if lPairs.Count = 0 then DexiString.RNo
+      else String.Join(DexiString.SListSeparator, lPairs);
+  end;
+
 begin
-  var lFunct := aAtt.Funct as DexiTabularFunction;
+  if aFunct = nil then
+    aFunct := aAtt.Funct;
+  var lFunct := aFunct as DexiTabularFunction;
+  var lAll := not Parameters.FncEnteredOnly;
+  aSection.NewLine;
+  var lSection := aSection.NewSection('Weights', Model.Settings.SectionBreak);
+  var lTable := lSection.NewTable('Weights');
+  TabColumns(lTable);
+  TabHead(lTable);
+  TabProperty(lTable, DexiString.RNumArguments, Utils.IntToStr(lFunct.ArgCount));
+  TabProperty(lTable, DexiString.RNumOutValues, Utils.IntToStr(lFunct.OutValCount));
+  TabProperty(lTable, DexiString.RSpace, aAtt.DimensionString);
+  TabProperty(lTable, DexiString.RSpaceSize, Utils.IntToStr(aAtt.SpaceSize));
+  TabProperty(lTable, DexiString.REnteredRules, Utils.IntToStr(lFunct.EntCount));
+  var lInConsist := lFunct.CountInconsistentRules;
+  if lInConsist > 0 then
+    TabProperty(lTable, DexiString.RInconsistentRules, Utils.IntToStr(lInConsist));
+  TabProperty(lTable, DexiString.RDefined, Utils.FltToStr(100.0 * lFunct.Defined, Parameters.DefDetDecimals, false) + '%');
+  TabProperty(lTable, DexiString.RDetermined, Utils.FltToStr(100.0 * lFunct.Determined, Parameters.DefDetDecimals, false) + '%');
+  TabProperty(lTable, DexiString.RConsistent, Utils.FltToStr(100.0 * lFunct.Consistency, Parameters.DefDetDecimals, false) + '%');
+  TabProperty(lTable, DexiString.RLinearity, Utils.FltToStr(100.0 * lFunct.Linearity(lAll, true), Parameters.DefDetDecimals, false) + '%');
+  TabProperty(lTable, DexiString.RSymmetric, Symmetricity(lFunct));
+end;
+
+method DexiReport.WrFunctionAllWeights(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+
+  method TabColumns(aTable: RptTable);
+  begin
+    aTable.AddColumn('Weights');
+    for i := 0 to aAtt.InpCount - 1 do
+      aTable.AddColumn($'Input {i}');
+  end;
+
+  method TabHead(aTable: RptTable);
+  begin
+    var lHead := aTable.NewRow;
+    lHead.Liner;
+    lHead.NewCell.Wr(
+      if Parameters.FncEnteredOnly then DexiString.RAllWeightsEntered else DexiString.RAllWeightsAll,
+      FormatTableHead);
+    for i := 0 to aAtt.InpCount - 1 do
+      lHead.NewCell.Wr(aAtt.Inputs[i]:Name, FormatTableHead);
+    lHead.EndLiner;
+  end;
+
+  method TabWeights(aTable: RptTable; aWeiType: String; aWeights: FltArray; aLast: Boolean := false);
+  begin
+    if length(aWeights) <> aAtt.InpCount then
+      exit;
+    Values.NormSum(var aWeights);
+    var lRow := aTable.NewRow;
+    if aLast then
+      lRow.Liner;
+    var lCell := lRow.NewCell;
+    lCell.Wr(aWeiType);
+    for i := low(aWeights) to high(aWeights) do
+      begin
+        lCell := lRow.NewCell;
+        lCell.Wr(Utils.FltToStr(aWeights[i], Parameters.WeiDecimals, false));
+        lCell.HIntAlign := RptAlign.Last;
+      end;
+    if aLast then
+      lRow.EndLiner;
+  end;
+
+begin
+  if aFunct = nil then
+    aFunct := aAtt.Funct;
+  var lFunct := aFunct as DexiTabularFunction;
+  var lAll := not Parameters.FncEnteredOnly;
+  aSection.NewLine;
+  var lSection := aSection.NewSection('Weights', Model.Settings.SectionBreak);
+  var lTable := lSection.NewTable('Weights');
+  TabColumns(lTable);
+  TabHead(lTable);
+  lFunct.CalcActualWeights(lAll);
+  TabWeights(lTable, DexiString.RActualWeights, lFunct.ActualWeights);
+  TabWeights(lTable, DexiString.RNormalizedWeights, lFunct.NormActualWeights);
+  TabWeights(lTable, DexiString.RInfGain, lFunct.InformationGain(lAll));
+  TabWeights(lTable, DexiString.RGainRatio, lFunct.GainRatio(lAll));
+  TabWeights(lTable, DexiString.RGiniGain, lFunct.GiniGain(lAll));
+  TabWeights(lTable, DexiString.RChiSquare, lFunct.ChiSquare(lAll), true);
+end;
+
+method DexiReport.WrFunctionMarginals(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+begin
+  if aFunct = nil then
+    aFunct := aAtt.Funct;
+  var lFunct := aFunct as DexiTabularFunction;
   var lMarginals := lFunct.Marginals(true);
   aSection.NewLine;
   var lSection := aSection.NewSection('Marginal values', Model.Settings.SectionBreak);
@@ -1382,6 +1691,13 @@ begin
           lCell.Wr(Utils.FltToStr(lMarginal[j], Parameters.FltDecimals, false));
         end;
     end;
+end;
+
+method DexiReport.WrFunctionProperties(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
+begin
+  WrFunctionCharacteristics(aSection, aAtt, aFunct);
+  WrFunctionAllWeights(aSection, aAtt, aFunct);
+  WrFunctionMarginals(aSection, aAtt, aFunct);
 end;
 
 method DexiReport.WrDiscretizeFunction(aSection: RptSection; aAtt: DexiAttribute; aFunct: DexiFunction := nil);
@@ -1450,9 +1766,9 @@ begin
         begin
           WrTabularFunction(lSection, aAtt, lFunct);
           if Parameters.FncStatus then
-            WrFunctionStatus(lSection, aAtt);
-          if Parameters.FncShowMarginals then
-            WrFunctionMarginals(lSection, aAtt);
+            WrFunctionStatus(lSection, aAtt, lFunct);
+          if Parameters.FncShowProperties then
+            WrFunctionProperties(lSection, aAtt, lFunct);
         end
       else if lFunct is DexiDiscretizeFunction then
         WrDiscretizeFunction(lSection, aAtt, lFunct);
@@ -1907,6 +2223,74 @@ end;
 
 {$ENDREGION}
 
+{$REGION DexiTabEvaluationReport}
+
+method DexiTabEvaluationReport.GetReportType: String;
+begin
+  result := 'TABEVAL';
+end;
+
+method DexiTabEvaluationReport.TabColumns(aTable: RptTable);
+begin
+  aTable.AddColumn(DexiString.RAlternative);
+  if Parameters.AltDescription then
+    aTable.AddColumn(DexiString.RDescription);
+  for lAtt in Parameters.SelectedAttributes do
+    aTable.AddColumn(lAtt.Name);
+end;
+
+method DexiTabEvaluationReport.TabHead(aTable: RptTable);
+begin
+  var lHead := aTable.NewRow;
+  lHead.Liner;
+  lHead.NewCell.Wr(DexiString.RAlternative, FormatTableHead);
+  if Parameters.AltDescription then
+    lHead.NewCell.Wr(DexiString.RDescription, FormatTableHead);
+  for lAtt in Parameters.SelectedAttributes do
+    lHead.NewCell.Wr(lAtt.Name, AttFormat(lAtt));
+  lHead.EndLiner;
+end;
+
+method DexiTabEvaluationReport.TabAlt(aTable: RptTable; aAlt: Integer);
+begin
+  var lAlt := Model.Alternative[aAlt];
+  var lRow := aTable.NewRow;
+  var lCell := lRow.NewCell;
+  lCell.Wr(lAlt.Name);
+  if Parameters.AltDescription then
+    begin
+      lCell := lRow.NewCell;
+      lCell.Wr(lAlt.Description);
+    end;
+  for lAtt in Parameters.SelectedAttributes do
+    begin
+      lCell := lRow.NewCell;
+      lCell.Wr(fScaleStrings.ValueOnScaleComposite(Model.AltValue[aAlt, lAtt], lAtt:Scale))
+    end;
+end;
+
+method DexiTabEvaluationReport.MakeReport(aClear: Boolean := true);
+require
+  Model <> nil;
+begin
+  BeginReport(aClear);
+  Alternatives := Parameters.SelectedColumns;
+  if length(Alternatives) = 0 then
+    exit;
+  var lTitle := DexiString.REvaluationTable;
+  var lSection := Report.NewSection(lTitle, Report.SectionBreak);
+  lSection.NewLine.Wr(lTitle, FormatSection);
+  lSection.NewLine;
+  var lTable := lSection.NewTable(lTitle);
+  TabColumns(lTable);
+  TabHead(lTable);
+  for lAlt in Alternatives do
+    TabAlt(lTable, lAlt);
+  lSection.NewLine;
+end;
+
+{$ENDREGION}
+
 {$REGION DexiFunctionsReport}
 
 method DexiFunctionsReport.GetReportType: String;
@@ -2002,17 +2386,39 @@ begin
   result := 'WEIGHTS';
 end;
 
+method DexiWeightsReport.AddColumn(aTable: RptTable; aType: DexiWeightType; aHead: String; aLocal: Boolean);
+begin
+  fWeightTypes.Add(aType);
+  fHeaders.Add(aHead);
+  fLocal.Add(aLocal);
+  aTable.AddColumn(aType.ToString);
+end;
+
+method DexiWeightsReport.AddWeight(aTable: RptTable; aType: DexiWeightType; aHeadLoc, aHeadGlob: String; aLocal, aGlobal: Boolean);
+begin
+  if aHeadGlob = nil then
+    begin
+      aHeadGlob := DexiString.RGlob + aHeadLoc;
+      aHeadLoc := DexiString.RLoc + aHeadLoc;
+    end;
+  if aLocal then
+    AddColumn(aTable, aType, aHeadLoc, true);
+  if aGlobal then
+    AddColumn(aTable, aType, aHeadGlob, false);
+end;
+
 method DexiWeightsReport.TabColumns(aTable: RptTable);
 begin
+  fWeightTypes := new List<DexiWeightType>;
+  fHeaders := new List<String>;
+  fLocal := new List<Boolean>;
   aTable.AddColumn(DexiString.RAttribute);
-  if Parameters.WeightsLocal then
-    aTable.AddColumn('Local');
-  if Parameters.WeightsGlobal then
-    aTable.AddColumn('Global');
-  if Parameters.WeightsLocalNormalized then
-    aTable.AddColumn('LocalNormalized');
-  if Parameters.WeightsGlobalNormalized then
-    aTable.AddColumn('GlobalNormalized');
+  AddWeight(aTable, DexiWeightType.Linear, DexiString.RLocal, DexiString.RGlobal, Parameters.WeightsLocal, Parameters.WeightsGlobal);
+  AddWeight(aTable, DexiWeightType.LinNorm, DexiString.RLocNorm, DexiString.RGlobNorm, Parameters.WeightsLocalNormalized, Parameters.WeightsGlobalNormalized);
+  AddWeight(aTable, DexiWeightType.InfGain, DexiString.RInfGain, nil, Parameters.ExtraWeightsLocal, Parameters.ExtraWeightsGlobal);
+  AddWeight(aTable, DexiWeightType.GainRatio, DexiString.RGainRatio, nil, Parameters.ExtraWeightsLocal, Parameters.ExtraWeightsGlobal);
+  AddWeight(aTable, DexiWeightType.GiniGain, DexiString.RGiniGain, nil, Parameters.ExtraWeightsLocal, Parameters.ExtraWeightsGlobal);
+  AddWeight(aTable, DexiWeightType.ChiSquare, DexiString.RChiSquare, nil, Parameters.ExtraWeightsLocal, Parameters.ExtraWeightsGlobal);
 end;
 
 method DexiWeightsReport.TabHead(aTable: RptTable);
@@ -2020,32 +2426,29 @@ begin
   var lHead := aTable.NewRow;
   lHead.Liner;
   lHead.NewCell.Wr(DexiString.RAttribute, FormatTableHead);
-  if Parameters.WeightsLocal then
-    lHead.NewCell.Wr(DexiString.RLocal, FormatTableHead).HIntAlign := RptAlign.Last;
-  if Parameters.WeightsGlobal then
-    lHead.NewCell.Wr(DexiString.RGlobal, FormatTableHead).HIntAlign := RptAlign.Last;
-  if Parameters.WeightsLocalNormalized then
-    lHead.NewCell.Wr(DexiString.RLocNorm, FormatTableHead).HIntAlign := RptAlign.Last;
-  if Parameters.WeightsGlobalNormalized then
-    lHead.NewCell.Wr(DexiString.RGlobNorm, FormatTableHead).HIntAlign := RptAlign.Last;
+  for each lHeader in fHeaders do
+    lHead.NewCell.Wr(lHeader, FormatTableHead).HIntAlign := RptAlign.Last;
   lHead.EndLiner;
 end;
 
-method DexiWeightsReport.TabAtt(aTable: RptTable; aAtt: DexiAttribute; aWA, aWN: Float);
+method DexiWeightsReport.TabAtt(aTable: RptTable; aAtt: DexiAttribute);
 
   method WrWeight(lRow: RptRow; aWeight: Float);
   begin
     var lCell := lRow.NewCell;
-    lCell.Wr(Utils.FltToStr(aWeight, Parameters.WeiDecimals, false));
-    lCell.HIntAlign := RptAlign.Last;
+    if aWeight < 0.0 then
+      lCell.Wr('')
+    else
+      begin
+        lCell.Wr(Utils.FltToStr(100 * aWeight, Parameters.WeiDecimals, false));
+        lCell.HIntAlign := RptAlign.Last;
+      end;
   end;
 
 begin
   var lRow := aTable.NewRow;
   var lCell := lRow.NewCell;
   WrTreeAttribute(lCell, aAtt);
-  var lWA := 1.0;
-  var lWN := 1.0;
   if aAtt:Parent:Funct = nil then
     begin
       if (aAtt:Parent = Model.Root) then
@@ -2056,31 +2459,8 @@ begin
   else if aAtt.Parent.Funct is not DexiTabularFunction then
     lRow.NewCell.Wr('')
   else
-    begin
-      var lFunct := DexiTabularFunction(aAtt.Parent.Funct);
-      var lIdx := aAtt.Parent.InpIndex(aAtt);
-      lWA := lFunct.ActualWeights[lIdx] / 100.0;
-      lWN := lFunct.NormActualWeights[lIdx] / 100.0;
-      if Parameters.WeightsLocal then
-        WrWeight(lRow, 100.0 * lWA);
-      if Parameters.WeightsGlobal then
-        WrWeight(lRow, 100.0 * lWA * aWA);
-      if Parameters.WeightsLocalNormalized then
-        WrWeight(lRow, 100.0 * lWN);
-      if Parameters.WeightsGlobalNormalized then
-        WrWeight(lRow, 100.0 * lWN * aWN);
-    end;
-  for lIdx := 0 to aAtt.InpCount - 1 do
-    TabAtt(aTable, aAtt.Inputs[lIdx], lWA * aWA, lWN * aWN);
-end;
-
-method DexiWeightsReport.CalcWeights(aAtt: DexiAttribute);
-begin
-  var lFunct := DexiTabularFunction(aAtt.Funct);
-  if lFunct <> nil then
-    lFunct.CalcActualWeights(true);
-  for i :=0 to aAtt.InpCount-1 do
-    CalcWeights(aAtt.Inputs[i]);
+   for c := 0 to fWeightTypes.Count - 1 do
+      WrWeight(lRow, fWeights.Weight(aAtt, fWeightTypes[c], fLocal[c]));
 end;
 
 method DexiWeightsReport.MakeReport(aClear: Boolean := true);
@@ -2088,8 +2468,13 @@ require
   Model <> nil;
 begin
   BeginReport(aClear);
-  if not (Parameters.WeightsLocal or Parameters.WeightsGlobal or Parameters.WeightsLocalNormalized or Parameters.WeightsLocalNormalized) then
+  if not (Parameters.WeightsLocal or Parameters.WeightsGlobal or 
+          Parameters.WeightsLocalNormalized or Parameters.WeightsGlobalNormalized or
+          Parameters.ExtraWeightsLocal or Parameters.ExtraWeightsGlobal) then
     exit;
+  if Root = nil then
+    Root := Model.Root;
+  fWeights := new DexiWeightTree(Root);
   var lTitle := DexiString.RAverageWeights;
   var lSection := Report.NewSection(lTitle, Report.SectionBreak);
   lSection.NewLine.Wr(lTitle, FormatSection);
@@ -2097,11 +2482,9 @@ begin
   var lTable := lSection.NewTable(lTitle);
   TabColumns(lTable);
   TabHead(lTable);
-  for lAtt in Rooted(Root) do
-    begin
-      CalcWeights(lAtt);
-      TabAtt(lTable, lAtt, 1.0, 1.0);
-    end;
+  for lAtt in fWeights.Attributes do
+    if lAtt <> Model.Root then
+      TabAtt(lTable, lAtt);
   lSection.NewLine;
 end;
 

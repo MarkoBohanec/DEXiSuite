@@ -48,6 +48,9 @@ type
     method TestBreakToLines;
     method TestBreakToWords;
 
+    method TestQuotes;
+    method TestTabToCsv;
+
     method TestNewIntArray;
     method TestCopyIntArray;
     method TestIntArrayIndex;
@@ -808,6 +811,86 @@ begin
   Assert.IsTrue(Utils.EqualLists(l, c));
 end;
 
+method UtilsTest.TestQuotes;
+
+  method TestQuote(aInp, aOut: String);
+  begin
+    Assert.IsTrue(Utils.QuoteStr(aInp) = aOut);
+  end;
+
+  method TestQuoteForce(aInp, aOut: String);
+  begin
+    Assert.IsTrue(Utils.QuoteStr(aInp, '"', aInp) = aOut);
+  end;
+
+  method TestUnQuote(aInp, aOut: String);
+  begin
+    Assert.IsTrue(Utils.UnQuoteStr(aInp) = aOut);
+  end;
+
+  method Rigorous(aStr: String);
+  begin
+    var q1 := Utils.QuoteStr(aStr);
+    var q2 := Utils.QuoteStr(q1);
+    var q3 := Utils.QuoteStr(q2);
+    var u2 := Utils.UnQuoteStr(q3);
+    var u1 := Utils.UnQuoteStr(u2);
+    var u0 := Utils.UnQuoteStr(u1);
+    Assert.IsTrue((aStr = u0) and (q1 = u1) and (q2 = u2));
+  end;
+
+begin
+  TestQuote('', '');
+  TestQuote('"', '""""');
+  TestQuote('a', 'a');
+  TestQuote('a b', '"a b"');
+  TestQuote('a"b', '"a""b"');
+
+  TestQuoteForce('', '');
+  TestQuoteForce('"', '""""');
+  TestQuoteForce('a', '"a"');
+  TestQuoteForce('a b', '"a b"');
+  TestQuoteForce('a"b', '"a""b"');
+
+  TestUnQuote('""', '');
+  TestUnQuote('""""', '"');
+  TestUnQuote('"a"', 'a');
+  TestUnQuote('"a b"', 'a b');
+  TestUnQuote('a b', 'a b');
+  TestUnQuote('"a""b"', 'a"b');
+  TestUnQuote('"', '"');
+  TestUnQuote('a"b', 'a"b');
+  TestUnQuote('a""b', 'a""b');
+
+  Rigorous('');
+  Rigorous('a');
+  Rigorous('abc');
+  Rigorous('a"c');
+  Rigorous('a""c');
+  Rigorous('"a"c"');
+  Rigorous('"a""c"');
+end;
+
+method UtilsTest.TestTabToCsv;
+
+  method Check(aTab, aCsv: String; aInvariant: Boolean := true);
+  begin
+    var lCsv := Utils.TabbedToCsv(aTab, aInvariant);
+    Assert.AreEqual(lCsv, aCsv);
+  end;
+
+begin
+  Check(nil, nil);
+  Check('', '');
+  Check('text', 'text');
+  Check('text text', '"text text"');
+  Check('text1' + Utils.TabChar + 'text2', 'text1,text2');
+  Check('text1' + Utils.TabChar + 'text2', 'text1;text2', false);
+  Check('a' + Utils.TabChar + Utils.TabChar + 'b'+ Utils.TabChar + 'c"c' + Utils.TabChar, 'a,,b,"c""c",');
+  Check('a' + Utils.TabChar + Utils.TabChar + 'b'+ Utils.TabChar + 'c"c' + Utils.TabChar, 'a;;b;"c""c";', false);
+end;
+
+
 method UtilsTest.TestNewIntArray;
 begin
   var a := Utils.NewIntArray(0);
@@ -1104,6 +1187,10 @@ begin
   CheckSubset(lSelect, []);
   lSelect := Utils.IntArraySubset(lArray, [false, true, true, false]);
   CheckSubset(lSelect, [2, 3]);
+
+  lArray := [1, 3, 4, 5, 8];
+  lPredicate := Utils.IntArraySelect(lArray, (x) -> ((x mod 2) = 0));
+  CheckSubset(lPredicate, [4, 8]);
 end;
 
 method UtilsTest.TestNewFltArray;

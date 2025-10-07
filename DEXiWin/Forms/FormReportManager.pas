@@ -43,6 +43,7 @@ type
     method ItemToolCopyNewTab_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolShow_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolDuplicate_Click(sender: System.Object; e: System.EventArgs);
+    method ItemToolAddEvalTab_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolAddEval_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolAddWeights_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolAddFncSum_Click(sender: System.Object; e: System.EventArgs);
@@ -381,6 +382,11 @@ end;
 method FormReportManager.ItemToolAddEval_Click(sender: System.Object; e: System.EventArgs);
 begin
   AddReport(fModel.NewEvaluationReport);
+end;
+
+method FormReportManager.ItemToolAddEvalTab_Click(sender: System.Object; e: System.EventArgs);
+begin
+  AddReport(fModel.NewTabEvaluationReport);
 end;
 
 method FormReportManager.ItemToolDuplicate_Click(sender: System.Object; e: System.EventArgs);

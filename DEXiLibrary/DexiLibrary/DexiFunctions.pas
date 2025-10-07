@@ -18,7 +18,7 @@
 //   attributes (function arguments) to the value of parent discrete attribute (output).
 //   The function is defined in terms of "elementary decision rules": each rule defines the output
 //   for some combination of input attributes' category values. Collectively, a DexiTabularFunction
-//   contains deciusion rules for all possible combinations of input values, and evaluation is
+//   contains decision rules for all possible combinations of input values, and evaluation is
 //   carried out in terms of table lookup.
 // - DexiDiscretizeFunction is a less typical function introduced in DEXiLibrary 2023. It is aimed
 //   at discretizing a Float value of a single basic attribute to the qualitative value of the
@@ -148,8 +148,8 @@ type
     method ExchangeArgs(aArg1, aArg2: Integer); virtual; empty;
     method ReverseClass; virtual; abstract;
     method ReviseFunction(aAutomation: Boolean := true); virtual; abstract;
-    method SaveToStringList(aSettings: DexiSettings): List<String>; virtual; abstract;
-    method SaveToFile(aFileName: String; aSettings: DexiSettings); virtual;
+    method SaveToStringList(aSettings: DexiSettings; aAsCsv: Boolean := false): List<String>; virtual; abstract;
+    method SaveToFile(aFileName: String; aSettings: DexiSettings; aAsCsv: Boolean := false); virtual;
     method LoadFromStringList(aList: ImmutableList<String>; aSettings: DexiSettings; out aLoaded, aChanged: Integer); virtual; abstract;
     method LoadFromFile(aFileName: String; aSettings: DexiSettings; out aLoaded, aChanged: Integer); virtual;
     property Attribute: DexiAttribute read fAttribute write SetAttribute;
@@ -235,7 +235,8 @@ type
     method RuleMatch(aRule: Integer; aMatch: IntArray): Boolean;
     method SymComparable(lArg1, lArg2, lRule1, lRule2: Integer): Boolean;
   public
-    class const SpaceSizeLimit = 10000;
+    class const SpaceSizeLimit = 3000;
+    class const SpaceSizeWarning = 500;
     class method CanCreateOn(aAtt: DexiAttribute): Boolean; override;
     class method ExtToIntVal(aExtCh: Char): Integer;
     class method IntToExtVal(aIntVal: Integer): String;
@@ -267,6 +268,7 @@ type
     method RuleIsConsistentWith(aRule1, aRule2: Integer): Boolean;
     method RuleIsConsistent(aRule: Integer): Boolean;
     method IsConsistent: Boolean; override;
+    method Consistency: Float;
     method RuleInconsistentWith(aRule: Integer): IntArray;
     method CountInconsistentRules: Integer;
     method IsActuallyMonotone: Boolean; override;
@@ -289,6 +291,7 @@ type
     method WeightedRounded(aRule: Integer): Integer;
     method WeightedActual(aRule: Integer): Float;
     method LinCount(aAll, aStrict: Boolean): Integer;
+    method Linearity(aAll, aStrict: Boolean): Float;
     method LinDistance(aAll: Boolean): Float;
     method RuleClassProb(aRule, aClass: Integer): Float;
     method ClassProb(aAll: Boolean): FltArray;
@@ -314,7 +317,7 @@ type
     method ReverseClass; override;
     method SetAllEntered(aEntered: Boolean := true);
     method SetRulesEntered(aAll: Boolean);
-    method SaveToStringList(aSettings: DexiSettings): List<String>; override;
+    method SaveToStringList(aSettings: DexiSettings; aAsCsv: Boolean := false): List<String>; override;
     method LoadFromStringList(aList: ImmutableList<String>; aSettings: DexiSettings; out aLoaded, aChanged: Integer); override;
     method SetAsRuleString(aStr: String; aForce: Boolean := false): Integer;
     method ProjSum(aIdx: Integer; aAll: Boolean := true): RuleArray1; deprecated;
@@ -328,6 +331,7 @@ type
     method ComplexRules(aVal: Integer; fAll: Boolean): List<DexiComplexRule>;
     method SelectRules(aCondition: Predicate<Integer> := nil): IntArray;
     method SelectRules(aAll: Boolean): IntArray;
+    method SelectRules(aAll: Boolean; aClass: Integer): IntArray;
     method SelectRules(aAll: Boolean; aArg, aVal: Integer): IntArray;
     method SelectRules(aAll: Boolean; aArg: Integer; aVals: IntArray): IntArray;
     method SelectRules(aAll: Boolean; aArgs, aArgVals: IntArray; aClass: Integer): IntArray;
@@ -336,6 +340,10 @@ type
     method SelectRulesFrom(aRules: IntArray; aArg: Integer; aVals: IntArray): IntArray;
     method ValuesEqual(aRules: IntArray): Boolean;
     method Marginals(aNorm: Boolean := false): FltMatrix;
+    method LowerBoundRules(aAll: Boolean; aClass: Integer): IntArray;
+    method UpperBoundRules(aAll: Boolean; aClass: Integer): IntArray;
+    method LowerBoundRules(aAll: Boolean): IntMatrix;
+    method UpperBoundRules(aAll: Boolean): IntMatrix;
     property EntCount: Integer read GetEntCount;
     property DefCount: Integer read GetDefCount;
     property EntDefCount: Integer read GetEntDefCount;
@@ -491,7 +499,7 @@ type
     method Evaluation(aArgVal: List<String>): String; deprecated; override;
     method Evaluate(aArgs: IntArray): DexiValue;  override;
     method Evaluate(aArgs: FltArray): DexiValue;  override;
-    method SaveToStringList(aSettings: DexiSettings): List<String>; override;
+    method SaveToStringList(aSettings: DexiSettings; aAsCsv: Boolean := false): List<String>; override;
     method LoadFromStringList(aList: ImmutableList<String>; aSettings: DexiSettings; out aLoaded, aChanged: Integer); override;
     property BoundCount: Integer read GetBoundCount;
     property Bound[aIdx: Integer]: DexiBound read GetBound;
@@ -842,9 +850,9 @@ begin
       result := Values.ReversePrefCompare(result);
 end;
 
-method DexiFunction.SaveToFile(aFileName: String; aSettings: DexiSettings);
+method DexiFunction.SaveToFile(aFileName: String; aSettings: DexiSettings; aAsCsv: Boolean := false);
 begin
-  var lList := SaveToStringList(aSettings);
+  var lList := SaveToStringList(aSettings, aAsCsv);
   File.WriteLines(aFileName, lList);
 end;
 
@@ -1506,6 +1514,15 @@ begin
         exit false;
 end;
 
+method DexiTabularFunction.Consistency: Float;
+begin
+  var lInconsistent := CountInconsistentRules;
+  var lCounted := EntDefCount;
+  result :=
+    if lCounted <= 0 then 1.0
+    else 1.0 - Float(lInconsistent)/lCounted;
+end;
+
 method DexiTabularFunction.RuleInconsistentWith(aRule: Integer): IntArray;
 begin
   if Attribute.Scale.Order = DexiOrder.None then
@@ -2031,6 +2048,13 @@ begin
       end;
 end;
 
+method DexiTabularFunction.Linearity(aAll, aStrict: Boolean): Float;
+begin
+  result :=
+    if Count = 0 then 0.0
+    else Float(LinCount(aAll, aStrict))/Count;
+end;
+
 method DexiTabularFunction.LinDistance(aAll: Boolean): Float;
 begin
   result := 0.0;
@@ -2384,7 +2408,7 @@ begin
   ReviseFunction;
 end;
 
-method DexiTabularFunction.SaveToStringList(aSettings: DexiSettings): List<String>;
+method DexiTabularFunction.SaveToStringList(aSettings: DexiSettings; aAsCsv: Boolean := false): List<String>;
 begin
   result := new List<String>;
   if (Attribute:Scale = nil) or (OutValCount < 0) then
@@ -2392,6 +2416,7 @@ begin
   var ss := new DexiScaleStrings;
   ss.ValueType := aSettings.FncDataType;
   var sb := new StringBuilder;
+  sb.Append('#');
   sb.Append(Utils.TabChar);
   for i := 0 to ArgCount - 1 do
     begin
@@ -2399,7 +2424,15 @@ begin
       sb.Append(Utils.TabChar);
     end;
   sb.Append(Attribute.Name);
-  result.Add(sb.toString);
+  if aSettings.FncExportEntered then
+    begin
+      sb.Append(Utils.TabChar);
+      sb.Append("Entered");
+    end;
+  var lLine := sb.ToString;
+  if aAsCsv then
+    lLine := Utils.TabbedToCsv(lLine, aSettings.FncCsvInvariant);
+  result.Add(lLine);
   for j := 0 to Count - 1 do
     if aSettings.FncDataAll or RuleEntered[j] then
       begin
@@ -2412,12 +2445,15 @@ begin
             sb.Append(Utils.TabChar);
           end;
         sb.Append(ss.ValueOnScaleString(RuleValue[j], Attribute.Scale));
-        if aSettings.FncDataAll then
+        if aSettings.FncDataAll and aSettings.FncExportEntered then
           begin
             sb.Append(Utils.TabChar);
             sb.Append(if RuleEntered[j] then '+' else '-');
           end;
-        result.Add(sb.ToString);
+        lLine := sb.ToString;
+        if aAsCsv then
+          lLine := Utils.TabbedToCsv(lLine, aSettings.FncCsvInvariant);
+        result.Add(lLine);
       end;
 end;
 
@@ -3138,6 +3174,12 @@ begin
     else SelectRules((r) -> (RuleEntered[r]));
 end;
 
+method DexiTabularFunction.SelectRules(aAll: Boolean; aClass: Integer): IntArray;
+begin
+  result :=  SelectRules((r) -> 
+    ((aAll or RuleEntered[r]) and RuleDefined[r] and (RuleValLow[r] <= aClass) and (RuleValHigh[r] >= aClass)));
+end;
+
 method DexiTabularFunction.SelectRules(aAll: Boolean; aArg, aVal: Integer): IntArray;
 begin
   result := SelectRules((r) -> ((aAll or RuleEntered[r]) and (fRules[r].Arg[aArg] = aVal)));
@@ -3240,6 +3282,54 @@ begin
     for j := low(result[i]) to high(result[i]) do
       if lCount[i][j] > 0 then
         result[i][j] := result[i][j] / lCount[i][j] / lNorm;
+end;
+
+method DexiTabularFunction.LowerBoundRules(aAll: Boolean; aClass: Integer): IntArray;
+begin
+  var lClassRules := SelectRules(aAll, aClass);
+  for i := low(lClassRules) to high(lClassRules) do
+    if lClassRules[i] >= 0 then
+      for j := low(lClassRules) to high(lClassRules)  do
+        if (i <> j) and (lClassRules[j] >= 0) then
+          begin
+            var r1 := lClassRules[i];
+            var r2 := lClassRules[j];
+            var lComp := CompareRules(r1, r2);
+            if lComp = PrefCompare.Lower then
+              lClassRules[j] := -1;
+          end;
+  result := Utils.IntArraySelect(lClassRules, (x) -> (x >= 0));
+end;
+
+method DexiTabularFunction.UpperBoundRules(aAll: Boolean; aClass: Integer): IntArray;
+begin
+  var lClassRules := SelectRules(aAll, aClass);
+  for i := low(lClassRules) to high(lClassRules) do
+    if lClassRules[i] >= 0 then
+      for j := low(lClassRules) to high(lClassRules)  do
+        if (i <> j) and (lClassRules[j] >= 0) then
+          begin
+            var r1 := lClassRules[i];
+            var r2 := lClassRules[j];
+            var lComp := CompareRules(r1, r2);
+            if lComp = PrefCompare.Greater then
+              lClassRules[j] := -1;
+          end;
+  result := Utils.IntArraySelect(lClassRules, (x) -> (x >= 0));
+end;
+
+method DexiTabularFunction.LowerBoundRules(aAll: Boolean): IntMatrix;
+begin
+  result := new IntArray[OutValCount];
+  for c := 0 to OutValCount - 1 do
+    result[c] := LowerBoundRules(aAll, c);
+end;
+
+method DexiTabularFunction.UpperBoundRules(aAll: Boolean): IntMatrix;
+begin
+  result := new IntArray[OutValCount];
+  for c := 0 to OutValCount - 1 do
+    result[c] := UpperBoundRules(aAll, c);
 end;
 
 {$ENDREGION}
@@ -4062,7 +4152,7 @@ begin
   result := DexiValue.SimplifyValue(FunctionValue(aArgs[0]));
 end;
 
-method DexiDiscretizeFunction.SaveToStringList(aSettings: DexiSettings): List<String>;
+method DexiDiscretizeFunction.SaveToStringList(aSettings: DexiSettings; aAsCsv: Boolean := false): List<String>;
 begin
   result := new List<String>;
   if (Attribute:Scale = nil) or (OutValCount < 0) then
@@ -4070,6 +4160,7 @@ begin
   var ss := new DexiScaleStrings;
   ss.ValueType := aSettings.FncDataType;
   var sb := new StringBuilder;
+  sb.Append('#');
   sb.Append(Utils.TabChar);
   for i := 0 to ArgCount - 1 do
     begin
@@ -4078,7 +4169,15 @@ begin
       sb.Append(Utils.TabChar);
     end;
   sb.Append(Attribute.Name);
-  result.Add(sb.ToString);
+  if aSettings.FncExportEntered then
+    begin
+      sb.Append(Utils.TabChar);
+      sb.Append("Entered");
+    end;
+  var lLine := sb.ToString;
+  if aAsCsv then
+    lLine := Utils.TabbedToCsv(lLine, aSettings.FncCsvInvariant);
+  result.Add(lLine);
   for j := 0 to Count - 1 do
     begin
       if j > 0 then
@@ -4088,8 +4187,10 @@ begin
           sb.Append(Utils.FltToStr(BoundValue[j], true));
           sb.Append(Utils.TabChar);
           sb.Append(if Bound[j].Association = DexiBoundAssociation.Down then ']' else '[');
-          sb.Append(Utils.TabChar);
-          result.Add(sb.ToString);
+          lLine := sb.ToString;
+          if aAsCsv then
+            lLine := Utils.TabbedToCsv(lLine, aSettings.FncCsvInvariant);
+          result.Add(lLine);
         end;
     if aSettings.FncDataAll or IntervalEntered[j] then
       begin
@@ -4099,12 +4200,15 @@ begin
         sb.Append(Utils.TabChar);
         sb.Append(Utils.TabChar);
         sb.Append(ss.ValueOnScaleString(IntervalValue[j], Attribute.Scale));
-        if aSettings.FncDataAll then
+        if aSettings.FncDataAll and aSettings.FncExportEntered then
           begin
             sb.Append(Utils.TabChar);
             sb.Append(if IntervalEntered[j] then '+' else '-');
           end;
-        result.Add(sb.ToString);
+        lLine := sb.ToString;
+        if aAsCsv then
+          lLine := Utils.TabbedToCsv(lLine, aSettings.FncCsvInvariant);
+        result.Add(lLine);
       end;
     end;
 end;

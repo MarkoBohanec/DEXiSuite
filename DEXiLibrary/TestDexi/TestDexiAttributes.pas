@@ -16,12 +16,14 @@ type
     method CheckAttribute(aAtt: DexiAttribute; aName: String; aInpCount: Integer; aParent: DexiAttribute; aType: String; aLink: DexiAttribute := nil);
     method CheckLayout(aAtt: DexiAttribute; aLevel: Integer; aTree, aPath: String; aRight: DexiAttribute);
     method CheckCollect(aList: DexiAttributeList; aNames: array of String);
+    method CheckSpaceSize(aList: DexiAttributeList; aSpaceSize: Int64);
     method CheckInputs(aAtt: DexiAttribute; aInputs: array of String);
     method Contains1(aAtt: DexiAttribute): Boolean;
   public
     method TestGetInfoOnTree;
     method TestGetInfoOnTreeLinked;
     method TestGetInfoOnCar;
+    method TestGetInfoOnEmploy;
     method TestDepends;
     method TestDomain;
     method TestAttributePath;
@@ -113,6 +115,12 @@ begin
   Assert.AreEqual(aList.Count, length(aNames));
   for i := 0 to aList.Count - 1 do
     Assert.AreEqual(aList.Names[i], aNames[i]);
+end;
+
+method DexiAttributesTest.CheckSpaceSize(aList: DexiAttributeList; aSpaceSize: Int64);
+begin
+  var lSpaceSize := DexiAttribute.SpaceSizeOf(aList);
+  Assert.AreEqual(lSpaceSize, aSpaceSize);
 end;
 
 method DexiAttributesTest.CheckInputs(aAtt: DexiAttribute; aInputs: array of String);
@@ -208,6 +216,8 @@ begin
   CheckAttribute(R, 'Root', 1, nil, 'RA');
   CheckCollect(R.CollectBasic, ['BUY.PRICE', 'MAINT.PRICE', '#PERS', '#DOORS', 'LUGGAGE', 'SAFETY']);
   CheckCollect(R.CollectBasicNonLinked, ['BUY.PRICE', 'MAINT.PRICE', '#PERS', '#DOORS', 'LUGGAGE', 'SAFETY']);
+  CheckCollect(R.CollectBasicForEvaluation, ['BUY.PRICE', 'MAINT.PRICE', '#PERS', '#DOORS', 'LUGGAGE', 'SAFETY']);
+  CheckCollect(R.CollectBasicForExpansion, ['BUY.PRICE', 'MAINT.PRICE', '#PERS', '#DOORS', 'LUGGAGE', 'SAFETY']);
   CheckCollect(R.CollectAggregate, ['CAR', 'PRICE', 'TECH.CHAR.', 'COMFORT']);
   CheckCollect(R.CollectInputs((aAtt) -> aAtt.Name.Contains('A')), ['CAR', 'MAINT.PRICE', 'TECH.CHAR.', 'LUGGAGE', 'SAFETY']);
 
@@ -215,6 +225,39 @@ begin
   var lSizes := [12, 9, 9, 36];
   for each lAtt in lAggregate index x do
     Assert.AreEqual(lAtt.SpaceSize, lSizes[x]);
+
+  CheckSpaceSize(nil, 0);
+  CheckSpaceSize(new DexiAttributeList, 0);
+  CheckSpaceSize(R.CollectBasic, 972);
+  CheckSpaceSize(R.CollectBasicNonLinked, 972);
+  CheckSpaceSize(R.CollectBasicForEvaluation, 972);
+  CheckSpaceSize(R.CollectBasicForExpansion, 972);
+  CheckSpaceSize(R.CollectAggregate, 144);
+  CheckSpaceSize(R.CollectInputs((aAtt) -> aAtt.Name.Contains('A')), 432);
+end;
+
+method DexiAttributesTest.TestGetInfoOnEmploy;
+begin
+  var M := DexiLibraryTest.LoadModel('EmploySmallSuite.dxi');
+  Assert.IsNotNil(M);
+  var R := M.Root;
+  Assert.IsNotNil(R);
+  CheckAttribute(R, 'Root', 1, nil, 'RA');
+  CheckCollect(R.CollectBasic, ['Formal', 'For.lang', 'ExperYears', 'AgeYears', 'Comm', 'Leader', 'Test']);
+  CheckCollect(R.CollectBasicForEvaluation, ['Formal', 'For.lang', 'ExperYears', 'AgeYears', 'Comm', 'Leader', 'Test']);
+  CheckCollect(R.CollectBasicForExpansion, ['Formal', 'For.lang', 'Experience', 'Age', 'Comm', 'Leader', 'Test']);
+  CheckCollect(R.CollectAggregate, ['Employ', 'Educat', 'Years', 'Experience', 'Age', 'Personal', 'Abilit']);
+
+  var lAggregate := R.CollectAggregate;
+  var lSizes := [27, 15, 25, -1, -1, 12, 12];
+  for each lAtt in lAggregate index x do
+    Assert.AreEqual(lAtt.SpaceSize, lSizes[x]);
+
+  CheckSpaceSize(R.CollectBasic, -1);
+  CheckSpaceSize(R.CollectBasicNonLinked, -1);
+  CheckSpaceSize(R.CollectBasicForEvaluation, -1);
+  CheckSpaceSize(R.CollectBasicForExpansion, 18000);
+  CheckSpaceSize(R.CollectAggregate, 8100);
 end;
 
 method DexiAttributesTest.TestDepends;

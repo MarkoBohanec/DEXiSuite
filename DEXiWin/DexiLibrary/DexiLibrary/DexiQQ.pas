@@ -82,6 +82,7 @@ type
     property ValueGrid: Grid read fGrid;
     method Evaluate(aArgs: IntArray): Float;
     method Evaluate(aArgs: FltArray): Float;
+    method Derivatives(aArgs: FltArray): FltArray;
   end;
 
 type
@@ -368,6 +369,11 @@ end;
 method DexiMultilinearModel.Evaluate(aArgs: FltArray): Float;
 begin
   result := MultiLinear.MultilinearInterpolation(aArgs, fValues, fGrid);
+end;
+
+method DexiMultilinearModel.Derivatives(aArgs: FltArray): FltArray;
+begin
+  result := MultiLinear.MultilinearDerivatives(aArgs, fValues, fGrid);
 end;
 
 {$ENDREGION}

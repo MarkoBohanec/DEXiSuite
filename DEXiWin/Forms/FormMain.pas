@@ -48,6 +48,7 @@ type
     method ItemToolUndo_Click(sender: System.Object; e: System.EventArgs);
     method ItemAppSettings_Click(sender: System.Object; e: System.EventArgs);
     method ItemAppExportModel_Click(sender: System.Object; e: System.EventArgs);
+    method ItemAppExpandTables_Click(sender: System.Object; e: System.EventArgs);
     method ItemAppImportFunct_Click(sender: System.Object; e: System.EventArgs);
     method ItemAppExportFunct_Click(sender: System.Object; e: System.EventArgs);
     method ItemAppImportAlt_Click(sender: System.Object; e: System.EventArgs);
@@ -151,6 +152,7 @@ begin
   AppUtils.Enable((fChildCount > 0) and lMdiActive and FormModel(ActiveMdiChild).CanRedo, ItemAppEditRedo, ItemToolRedo);
   AppUtils.Enable((fChildCount > 0) and lMdiActive and FormModel(ActiveMdiChild).CanImportFunct, ItemAppImportFunct);
   AppUtils.Enable((fChildCount > 0) and lMdiActive and FormModel(ActiveMdiChild).CanExportFunct, ItemAppExportFunct);
+  AppUtils.Enable((fChildCount > 0) and lMdiActive and FormModel(ActiveMdiChild).CanExpandTables, ItemAppExpandTables);
   AppUtils.Enable(((1 + PercZoom) * fFontZoom < HighZoom) and lMdiActive, ItemAppWindowFontEnlarge);
   AppUtils.Enable(((1 - PercZoom) * fFontZoom > LowZoom)  and lMdiActive, ItemAppWindowFontShrink);
 end;
@@ -339,6 +341,12 @@ method MainForm.ItemAppImportFunct_Click(sender: System.Object; e: System.EventA
 begin
   if (ActiveMdiChild <> nil) and (ActiveMdiChild is FormModel) then
     FormModel(ActiveMdiChild).ImportFunction;
+end;
+
+method MainForm.ItemAppExpandTables_Click(sender: System.Object; e: System.EventArgs);
+begin
+  if (ActiveMdiChild <> nil) and (ActiveMdiChild is FormModel) then
+    FormModel(ActiveMdiChild).ExpandTables;
 end;
 
 method MainForm.ItemAppExportModel_Click(sender: System.Object; e: System.EventArgs);

@@ -331,7 +331,7 @@ begin
   self.ColStatus.Groupable := false;
   self.ColStatus.Hideable := false;
   self.ColStatus.IsEditable := false;
-  self.ColStatus.MaximumWidth := 32;
+  self.ColStatus.MaximumWidth := 65;
   self.ColStatus.MinimumWidth := 32;
   self.ColStatus.Searchable := false;
   self.ColStatus.Sortable := false;

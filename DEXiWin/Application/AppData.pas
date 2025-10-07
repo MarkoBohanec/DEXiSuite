@@ -33,7 +33,7 @@ type
     class property Name: String read 'DEXiWin';
     class property Author: String read 'Marko Bohanec';
     class property MajorVersion: Integer read 1;
-    class property MinorVersion: Integer read 2;
+    class property MinorVersion: Integer read 3;
     class property Version: String read String.Format('{0}.{1}{2}', MajorVersion, MinorVersion, '');
     class property YearFrom: Integer read 2023;
     class property YearTo: Integer read 2025;

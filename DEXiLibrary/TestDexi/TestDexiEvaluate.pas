@@ -22,6 +22,9 @@ type
     method TestEvaluateOneLevel;
     method TestCarPlusMinus;
     method TestEvaluateOneLevelWithDiscretization;
+    method TestCarSamplingFull;
+    method TestCarSamplingSampled;
+    method TestCarSamplingDistinct;
   end;
 
 implementation
@@ -396,6 +399,74 @@ begin
   Model.SaveToFile(TestOutput + 'OneLevelContinuousOld.dxi');
   Model.ForceLibraryFormat := true;
   Model.SaveToFile(TestOutput + 'OneLevelContinuousNew.dxi')
+end;
+
+method DexiEvaluateTest.TestCarSamplingFull;
+begin
+  var Model := LoadModel('Car.dxi');
+  var lFirst := Model:First;
+  Assert.IsNotNil(lFirst);
+  var lInputs := lFirst.CollectBasicForExpansion;
+  var lExpander := new DexiSamplingEvaluator(Model, lFirst, lInputs, true, 0, true);
+  var lAlt := lExpander.NextEvaluation;
+  var lOutputs := new List<String>;
+  while lAlt <> nil do
+    begin
+      var s := '';
+      for each a in lInputs do
+        s := s + lAlt[a].AsString;
+      s := s + ' ' + lAlt[lFirst].AsString;
+//      writeLn($"{lAlt.Name}: {s}");
+      Assert.IsFalse(lOutputs.Contains(s));
+      lOutputs.Add(s);
+      lAlt := lExpander.NextEvaluation;
+    end;
+//  readLn;
+end;
+
+method DexiEvaluateTest.TestCarSamplingSampled;
+begin
+  var Model := LoadModel('Car.dxi');
+  var lFirst := Model:First;
+  Assert.IsNotNil(lFirst);
+  var lInputs := lFirst.CollectBasicForExpansion;
+  var lExpander := new DexiSamplingEvaluator(Model, lFirst, lInputs, false, 500, false);
+  var lAlt := lExpander.NextEvaluation;
+  var lOutputs := new List<String>;
+  while lAlt <> nil do
+    begin
+      var s := '';
+      for each a in lInputs do
+        s := s + lAlt[a].AsString;
+      s := s + ' ' + lAlt[lFirst].AsString;
+//      writeLn($"{lAlt.Name}: {s}");
+      lOutputs.Add(s);
+      lAlt := lExpander.NextEvaluation;
+    end;
+//  readLn;
+end;
+
+method DexiEvaluateTest.TestCarSamplingDistinct;
+begin
+  var Model := LoadModel('Car.dxi');
+  var lFirst := Model:First;
+  Assert.IsNotNil(lFirst);
+  var lInputs := lFirst.CollectBasicForExpansion;
+  var lExpander := new DexiSamplingEvaluator(Model, lFirst, lInputs, false, 500, true);
+  var lAlt := lExpander.NextEvaluation;
+  var lOutputs := new List<String>;
+  while lAlt <> nil do
+    begin
+      var s := '';
+      for each a in lInputs do
+        s := s + lAlt[a].AsString;
+      s := s + ' ' + lAlt[lFirst].AsString;
+//      writeLn($"{lAlt.Name}: {s}");
+      Assert.IsFalse(lOutputs.Contains(s));
+      lOutputs.Add(s);
+      lAlt := lExpander.NextEvaluation;
+    end;
+//  readLn;
 end;
 
 end.

@@ -238,7 +238,8 @@ begin
     ChkFunctNumbers.Checked := fSettings.FncShowNumbers;
     ChkFunctWeights.Checked := fSettings.FncShowWeights;
     ChkFunctNumericValues.Checked := fSettings.FncShowNumericValues;
-    ChkFunctMarginals.Checked := fSettings.FncShowMarginals;
+    ChkFunctProperties.Checked := fSettings.FncShowProperties;
+    ChkFunctDerivatives.Checked := fSettings.FncShowDerivatives;
     ChkFunctNormWeight.Checked := fSettings.FncNormalizedWeights;
     ChkFunctEntered.Checked := fSettings.FncEnteredOnly;
     ChkFunctStatus.Checked := fSettings.FncStatus;
@@ -247,6 +248,8 @@ begin
     ChkWeiGlobal.Checked := fSettings.WeightsGlobal;
     ChkWeiLocalNormalized.Checked := fSettings.WeightsLocalNormalized;
     ChkWeiGlobalNormalized.Checked := fSettings.WeightsGlobalNormalized;
+    ChkWeiAdvLocal.Checked := fSettings.ExtraWeightsLocal;
+    ChkWeiAdvGlobal.Checked := fSettings.ExtraWeightsGlobal;
 
     // Import/Export
     EditAltValues.SelectedIndex :=
@@ -257,6 +260,8 @@ begin
     EditAltOrientation.SelectedIndex := if fSettings.AltTranspose then 1 else 0;
     EditAltIndent.SelectedIndex := if fSettings.AltLevels then 0 else 1;
     EditCsvFormat.SelectedIndex := if fSettings.CsvInvariant then 1 else 0;
+    EditFncCsvFormat.SelectedIndex := if fSettings.FncCsvInvariant then 1 else 0;
+    ChkEntered.Checked := fSettings.FncExportEntered;
 
     EditFncValues.SelectedIndex := ord(fSettings.FncDataType);
     EditFncRules.SelectedIndex := if fSettings.FncDataAll then 0 else 1;
@@ -361,7 +366,8 @@ begin
   fSettings.FncShowNumbers := ChkFunctNumbers.Checked;
   fSettings.FncShowWeights := ChkFunctWeights.Checked;
   fSettings.FncShowNumericValues := ChkFunctNumericValues.Checked;
-  fSettings.FncShowMarginals := ChkFunctMarginals.Checked;
+  fSettings.FncShowProperties := ChkFunctProperties.Checked;
+  fSettings.FncShowDerivatives := ChkFunctDerivatives.Checked;
   fSettings.FncNormalizedWeights := ChkFunctNormWeight.Checked;
   fSettings.FncEnteredOnly := ChkFunctEntered.Checked;
   fSettings.FncStatus := ChkFunctStatus.Checked;
@@ -370,6 +376,8 @@ begin
   fSettings.WeightsGlobal := ChkWeiGlobal.Checked;
   fSettings.WeightsLocalNormalized := ChkWeiLocalNormalized.Checked;
   fSettings.WeightsGlobalNormalized := ChkWeiGlobalNormalized.Checked;
+  fSettings.ExtraWeightsLocal := ChkWeiAdvLocal.Checked;
+  fSettings.ExtraWeightsGlobal := ChkWeiAdvGlobal.Checked;
 
   // Import/Export
   fSettings.UseDexiStringValues := EditAltValues.SelectedIndex >= 3;
@@ -381,6 +389,8 @@ begin
   fSettings.AltTranspose := EditAltOrientation.SelectedIndex = 1;
   fSettings.AltLevels := EditAltIndent.SelectedIndex = 0;
   fSettings.CsvInvariant := EditCsvFormat.SelectedIndex = 1;
+  fSettings.FncCsvInvariant := EditFncCsvFormat.SelectedIndex = 1;
+  fSettings.FncExportEntered := ChkEntered.Checked;
 
   fSettings.FncDataType := ValueStringType(EditFncValues.SelectedIndex);
   fSettings.FncDataAll := EditFncRules.SelectedIndex = 0;

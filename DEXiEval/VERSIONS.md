@@ -1,6 +1,13 @@
 DEXiEval Versions
 =================
 
+Version 1.3
+-----------
+
+Released: 2025-10-07
+
+Upgraded to using DEXiLibrary 1.3.
+
 Version 1.2
 -----------
 

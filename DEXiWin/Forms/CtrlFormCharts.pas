@@ -49,7 +49,6 @@ type
     method MenuSelectRoots_Click(sender: System.Object; e: System.EventArgs);
     method MenuSelectBasicAttributes_Click(sender: System.Object; e: System.EventArgs);
     method MenuSelectAllAttributes_Click(sender: System.Object; e: System.EventArgs);
-    method BtnAreaColor_Click(sender: System.Object; e: System.EventArgs);
     method BtnValFont_Click(sender: System.Object; e: System.EventArgs);
     method BtnAttFont_Click(sender: System.Object; e: System.EventArgs);
     method BtnAltFont_Click(sender: System.Object; e: System.EventArgs);
@@ -63,6 +62,7 @@ type
     method ItemToolSave_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuCopyMetafile_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuCopyBitmap_Click(sender: System.Object; e: System.EventArgs);
+    method BtnAreaColor_Click(sender: System.Object; e: System.EventArgs);
     method BtnBackgroundColor_Click(sender: System.Object; e: System.EventArgs);
     method EditTree_ValueChanged(sender: System.Object; e: System.EventArgs);
     method CtrlFormCharts_Resize(sender: System.Object; e: System.EventArgs);
@@ -121,6 +121,9 @@ begin
   //
   CtrlMenu := FormMenu;
   CtrlTool := FormTool;
+  Palettes.Items.Clear;
+  Palettes.Items.AddRange(ColorPalettes.Palettes.ToArray);
+  Palettes.SelectedIndex := 0;
   AutoScroll := false;
   AutoScroll := true;
   ChartPicture.Dock := DockStyle.Fill;
@@ -247,6 +250,7 @@ begin
     EditRadarPoint.Value := fParameters.RadarPointRadius;
     EditLinearPoint.Value := fParameters.AbaconPointRadius;
     EditTransparency.Value := 100 - Math.Round(100.0 * fParameters.TransparentAlpha / 255.0);
+    Palettes.Text := fParameters.ColorPaletteName;
   finally
     dec(fUpdateLevel);
   end;
@@ -276,6 +280,7 @@ begin
   fParameters.RadarPointRadius := Integer(EditRadarPoint.Value);
   fParameters.AbaconPointRadius := Integer(EditLinearPoint.Value);
   fParameters.TransparentAlpha := 255 - (255 * Integer(EditTransparency.Value) div 100);
+  fParameters.ColorPaletteName := Palettes.Text;
   Model.Modified := true;
   SaveState;
   ReDraw;
@@ -555,16 +560,6 @@ begin
   DataToParameters;
 end;
 
-method CtrlFormCharts.BtnBackgroundColor_Click(sender: System.Object; e: System.EventArgs);
-begin
-  DlgColor.Color := fParameters.BackgroundColor;
-  if DlgColor.ShowDialog = DialogResult.OK then
-    begin
-      fParameters.BackgroundColor := DlgColor.Color;
-      EditChart_ValueChanged(sender, e);
-    end;
-end;
-
 method CtrlFormCharts.BtnAltFont_Click(sender: System.Object; e: System.EventArgs);
 begin
   DlgFont.Font := fParameters.AltFont;
@@ -601,6 +596,16 @@ begin
   if DlgColor.ShowDialog = DialogResult.OK then
     begin
       fParameters.AreaColor := DlgColor.Color;
+      EditChart_ValueChanged(sender, e);
+    end;
+end;
+
+method CtrlFormCharts.BtnBackgroundColor_Click(sender: System.Object; e: System.EventArgs);
+begin
+  DlgColor.Color := fParameters.BackgroundColor;
+  if DlgColor.ShowDialog = DialogResult.OK then
+    begin
+      fParameters.BackgroundColor := DlgColor.Color;
       EditChart_ValueChanged(sender, e);
     end;
 end;

@@ -498,6 +498,50 @@
     <EmbeddedResource Include="Forms\FormList.resx">
       <DependentUpon>Forms\FormList.pas</DependentUpon>
     </EmbeddedResource>
+    <Compile Include="DexiLibrary\DexiLibrary\DexiWeights.pas" />
+    <Compile Include="Forms\FormExportExpanded.pas">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FormExportExpanded.Designer.pas">
+      <DependentUpon>Forms\FormExportExpanded.pas</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <EmbeddedResource Include="Forms\FormExportExpanded.resx">
+      <DependentUpon>Forms\FormExportExpanded.pas</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="DexiLibrary\DexiLibrary\DexiSampler.pas" />
+    <Compile Include="WinUtils\DexiTools.pas" />
+    <Compile Include="Forms\FormRunner.pas">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FormRunner.Designer.pas">
+      <DependentUpon>Forms\FormRunner.pas</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <EmbeddedResource Include="Forms\FormRunner.resx">
+      <DependentUpon>Forms\FormRunner.pas</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Forms\FormFlattenTables.pas">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FormFlattenTables.Designer.pas">
+      <DependentUpon>Forms\FormFlattenTables.pas</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <EmbeddedResource Include="Forms\FormFlattenTables.resx">
+      <DependentUpon>Forms\FormFlattenTables.pas</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="DexiLibrary\DexiLibrary\DexiDecomposition.pas" />
+    <Compile Include="Forms\FormDecomposeTables.pas">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FormDecomposeTables.Designer.pas">
+      <DependentUpon>Forms\FormDecomposeTables.pas</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <EmbeddedResource Include="Forms\FormDecomposeTables.resx">
+      <DependentUpon>Forms\FormDecomposeTables.pas</DependentUpon>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\RemObjects Software\Elements\RemObjects.Elements.Echoes.targets" />
 </Project>

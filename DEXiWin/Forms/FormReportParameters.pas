@@ -33,7 +33,9 @@ type
   /// </summary>
   FormReportParameters = partial public class(System.Windows.Forms.Form)
   private
-    method ChkFunctMarginals_CheckedChanged(sender: System.Object; e: System.EventArgs);
+    method ChkAltDescription_CheckedChanged(sender: System.Object; e: System.EventArgs);
+    method ChkFunctDerivatives_CheckedChanged(sender: System.Object; e: System.EventArgs);
+    method ChkFunctProperties_CheckedChanged(sender: System.Object; e: System.EventArgs);
     method ChkFunctNumeric_CheckedChanged(sender: System.Object; e: System.EventArgs);
     method ChkDeepCompare_CheckedChanged(sender: System.Object; e: System.EventArgs);
     method NumColumns_ValueChanged(sender: System.Object; e: System.EventArgs);
@@ -47,6 +49,8 @@ type
     method EditGoalAttribute_SelectedIndexChanged(sender: System.Object; e: System.EventArgs);
     method NumPlusSteps_ValueChanged(sender: System.Object; e: System.EventArgs);
     method NumMinusSteps_ValueChanged(sender: System.Object; e: System.EventArgs);
+    method ChkWeiAdvGlobal_CheckedChanged(sender: System.Object; e: System.EventArgs);
+    method ChkWeiAdvLocal_CheckedChanged(sender: System.Object; e: System.EventArgs);
     method ChkWeiGlobalNormalized_CheckedChanged(sender: System.Object; e: System.EventArgs);
     method ChkWeiLocalNormalized_CheckedChanged(sender: System.Object; e: System.EventArgs);
     method ChkWeiGlobal_CheckedChanged(sender: System.Object; e: System.EventArgs);
@@ -93,6 +97,7 @@ type
     fPlusMinusMode: Boolean;
     fTargetMode: Boolean;
     fFormValidate: Func<Boolean> := nil;
+    fExplicitAttributes: Boolean;
   protected
     method Dispose(aDisposing: Boolean); override;
     method SelAltCount(aExclude: Integer := -1): Integer;
@@ -103,13 +108,17 @@ type
     method UpdateForm;
     method ColumnsToElements;
     method ElementsToColumns;
-    method ParametersVisibility(aRootAttribute, aMainAlternative, aElements, aEvaluation, aFunctions, aWeights, aPlusMinus, aCompare, aMessage: Boolean);
+    method ParametersVisibility
+      (aRootAttribute, aMainAlternative, aElements, aEvaluation,
+      aFunctions, aWeights, aPlusMinus, aCompare, aMessage, aDescription: Boolean);
     method TabsVisibility(aParameters, aGenerator, aAttributes, aAlternatives: Boolean);
     method ConfigureByReportType;
+    method PostConfigure;
     method ValidPlusMinusAttribute(aAtt: DexiAttribute): Boolean;
     method ValidTargetAttribute(aAtt: DexiAttribute): Boolean;
     method ValidTargetTreeAttribute(aAtt: DexiAttribute): Boolean;
     method ValidateGeneral: Boolean;
+    method ValidateForTabEvaluation: Boolean;
     method ValidateForAlternativeComparison: Boolean;
     method ValidateForSelectiveExplanation: Boolean;
     method ValidateForPlusMinusAnalysis: Boolean;
@@ -321,7 +330,9 @@ begin
     end;
 end;
 
-method FormReportParameters.ParametersVisibility(aRootAttribute, aMainAlternative, aElements, aEvaluation, aFunctions, aWeights, aPlusMinus, aCompare, aMessage: Boolean);
+method FormReportParameters.ParametersVisibility(
+  aRootAttribute, aMainAlternative, aElements, aEvaluation, aFunctions, aWeights,
+  aPlusMinus, aCompare, aMessage, aDescription: Boolean);
 begin
   PanelRootAttribute.Visible := aRootAttribute;
   PanelMainAlternative.Visible := aMainAlternative;
@@ -332,6 +343,7 @@ begin
   PanelPlusMinus.Visible := aPlusMinus;
   PanelCompare.Visible := aCompare;
   PanelMessage.Visible := aMessage;
+  PanelDescription.Visible := aDescription;
 end;
 
 method FormReportParameters.TabsVisibility(aParameters, aGenerator, aAttributes, aAlternatives: Boolean);
@@ -350,19 +362,20 @@ begin
   fPlusMinusMode := false;
   fTargetMode := false;
   FormValidate := @ValidateGeneral;
+  fExplicitAttributes := false;
   if (fReport is DexiModelReport) or (fReport is DexiStatisticsReport) then
     begin
-      ParametersVisibility(false, false, false, false, false, false, false, false, false);
+      ParametersVisibility(false, false, false, false, false, false, false, false, false, false);
       TabsVisibility(false, false, false, false);
     end
   else if fReport is DexiSingleFunctionReport then
     begin
-      ParametersVisibility(false, false, false, false, true, false, false, false, false);
+      ParametersVisibility(false, false, false, false, true, false, false, false, false, false);
       TabsVisibility(true, false, false, false);
     end
   else if fReport is DexiAttributeReport then
     begin
-      ParametersVisibility(true, false, true, false, true, false, false, false, false);
+      ParametersVisibility(true, false, true, false, true, false, false, false, false, false);
       TabsVisibility(true, false, true, false);
       PanelMainAlternative.Visible := false;
       GrpElements.Text := DexiStrings.RptAttributeElements;
@@ -371,32 +384,38 @@ begin
     begin
       fTreeMode := fReport is DexiTreeAttributeReport;
       fEvalMode := (fReport is DexiTreeEvaluationReport) or (fReport is DexiTreeAlternativesReport);
-      ParametersVisibility(true, false, fTreeMode, fEvalMode, false, false, false, false, false);
+      ParametersVisibility(true, false, fTreeMode, fEvalMode, false, false, false, false, false, false);
       TabsVisibility(true, false, true, (fReport is DexiTreeEvaluationReport) or (fReport is DexiTreeAlternativesReport));
       ChkAttName.Checked := true;
       ChkAttName.Enabled := false;
       GrpElements.Text := DexiStrings.RptTreeElements;
-      fTreeMode := fReport is DexiTreeAttributeReport;
+    end
+  else if fReport is DexiTabEvaluationReport then
+    begin
+      ParametersVisibility(false, false, false, false, false, false, false, false, false, true);
+      TabsVisibility(true, false, true, true);
+      fExplicitAttributes := true;
+      FormValidate := @ValidateForTabEvaluation;
     end
   else if fReport is DexiFunctionsReport then
     begin
-      ParametersVisibility(true, false, false, false, false, false, false, false, false);
+      ParametersVisibility(true, false, false, false, false, false, false, false, false, false);
       TabsVisibility(true, false, true, false);
     end
   else if fReport is DexiWeightsReport then
     begin
-      ParametersVisibility(true, false, false, false, false, true, false, false, false);
+      ParametersVisibility(true, false, false, false, false, true, false, false, false, false);
       TabsVisibility(true, false, true, false);
     end
   else if fReport is DexiSelectiveExplanationReport then
     begin
-      ParametersVisibility(true, false, false, false, false, false, false, false, false);
+      ParametersVisibility(true, false, false, false, false, false, false, false, false, false);
       TabsVisibility(true, false, true, true);
       FormValidate := @ValidateForSelectiveExplanation;
     end
   else if fReport is DexiAlternativeComparisonReport then
     begin
-      ParametersVisibility(false, true, false, false, false, false, false, true, true);
+      ParametersVisibility(false, true, false, false, false, false, false, true, true, false);
       TabsVisibility(true, false, true, true);
       var lPage := TabsReport.TabPages[2];
       TabsReport.TabPages[2] := TabsReport.TabPages[3];
@@ -407,7 +426,7 @@ begin
     end
   else if fReport is DexiPlusMinusReport then
     begin
-      ParametersVisibility(true, true, false, false, false, false, true, false, false);
+      ParametersVisibility(true, true, false, false, false, false, true, false, false, false);
       TabsVisibility(true, false, true, false);
       RootAttributeSelector := @ValidPlusMinusAttribute;
       FormValidate := @ValidateForPlusMinusAnalysis;
@@ -435,6 +454,16 @@ begin
     TabsReport.TabPages.Remove(PageAttributes);
   if not fTabAlternatives then
     TabsReport.TabPages.Remove(PageAlternatives);
+end;
+
+method FormReportParameters.PostConfigure;
+// for settings that require updating the form
+begin
+  if fExplicitAttributes then
+    begin
+      ChkSelectAllAtt.Checked := false;
+      ChkSelectAllAtt.Enabled := false;
+    end;
 end;
 
 method FormReportParameters.SetForm(aReport: DexiReport; aParametersOnly: Boolean := false);
@@ -484,9 +513,9 @@ begin
         end;
 
     // Functions
-      EditFunctRepresentation.Items.Clear;
-      for lRepr := low(DexiRptFunctionRepresentation) to high(DexiRptFunctionRepresentation) do
-        EditFunctRepresentation.Items.Add(DexiRptFunctionRepresentation(lRepr).ToString);
+//      EditFunctRepresentation.Items.Clear;
+//      for lRepr := low(DexiRptFunctionRepresentation) to high(DexiRptFunctionRepresentation) do
+//        EditFunctRepresentation.Items.Add(DexiRptFunctionRepresentation(lRepr).ToString);
       EditFunctRepresentation.SelectedIndex := Integer(fParameters.Representation);
       ChkFunctNumbers.Checked := fParameters.FncShowNumbers;
       ChkFunctWeights.Checked := fParameters.FncShowWeights;
@@ -494,7 +523,8 @@ begin
       ChkFunctEntered.Checked := fParameters.FncEnteredOnly;
       ChkFunctStatus.Checked := fParameters.FncStatus;
       ChkFunctNumericValues.Checked := fParameters.FncShowNumericValues;
-      ChkFunctMarginals.Checked := fParameters.FncShowMarginals;
+      ChkFunctProperties.Checked := fParameters.FncShowProperties;
+      ChkFunctDerivatives.Checked := fParameters.FncShowDerivatives;
 
     // Tree/Attribute elements
     if fTreeMode then
@@ -503,6 +533,7 @@ begin
       begin
         ChkAttName.Checked := fParameters.AttName;
         ChkAttDescription.Checked := fParameters.AttDescription;
+        ChkAltDescription.Checked := fParameters.AltDescription;
         ChkAttScale.Checked := fParameters.AttScale;
         ChkAttFunct.Checked := fParameters.AttFunction;
       end;
@@ -515,6 +546,8 @@ begin
     ChkWeiGlobal.Checked := fParameters.WeightsGlobal;
     ChkWeiLocalNormalized.Checked := fParameters.WeightsLocalNormalized;
     ChkWeiGlobalNormalized.Checked := fParameters.WeightsGlobalNormalized;
+    ChkWeiAdvLocal.Checked := fParameters.ExtraWeightsLocal;
+    ChkWeiAdvGlobal.Checked := fParameters.ExtraWeightsGlobal;
 
     // Plus/Minus
     NumMinusSteps.Value := fParameters.MinusSteps;
@@ -568,6 +601,7 @@ begin
     dec(fUpdateLevel);
   end;
   UpdateForm;
+  PostConfigure;
 end;
 
 method FormReportParameters.UpdateForm;
@@ -656,6 +690,11 @@ end;
 method FormReportParameters.ValidateGeneral: Boolean;
 begin
   result := (not fTabAttributes or (SelAttCount > 0)) and (not fTabAlternatives or (SelAltCount > 0));
+end;
+
+method FormReportParameters.ValidateForTabEvaluation: Boolean;
+begin
+  result := not fTabAlternatives or (SelAltCount > 0);
 end;
 
 method FormReportParameters.ValidateForAlternativeComparison: Boolean;
@@ -893,6 +932,20 @@ begin
   fParameters.WeightsGlobalNormalized := ChkWeiGlobalNormalized.Checked;
 end;
 
+method FormReportParameters.ChkWeiAdvLocal_CheckedChanged(sender: System.Object; e: System.EventArgs);
+begin
+  if fUpdateLevel > 0 then
+    exit;
+  fParameters.ExtraWeightsLocal := ChkWeiAdvLocal.Checked;
+end;
+
+method FormReportParameters.ChkWeiAdvGlobal_CheckedChanged(sender: System.Object; e: System.EventArgs);
+begin
+  if fUpdateLevel > 0 then
+    exit;
+  fParameters.ExtraWeightsGlobal := ChkWeiAdvGlobal.Checked;
+end;
+
 method FormReportParameters.NumMinusSteps_ValueChanged(sender: System.Object; e: System.EventArgs);
 begin
   if fUpdateLevel > 0 then
@@ -975,11 +1028,25 @@ begin
   fParameters.DeepCompare := ChkDeepCompare.Checked;
 end;
 
-method FormReportParameters.ChkFunctMarginals_CheckedChanged(sender: System.Object; e: System.EventArgs);
+method FormReportParameters.ChkFunctProperties_CheckedChanged(sender: System.Object; e: System.EventArgs);
 begin
   if fUpdateLevel > 0 then
     exit;
-  fParameters.FncShowMarginals := ChkFunctMarginals.Checked;
+  fParameters.FncShowProperties := ChkFunctProperties.Checked;
+end;
+
+method FormReportParameters.ChkFunctDerivatives_CheckedChanged(sender: System.Object; e: System.EventArgs);
+begin
+  if fUpdateLevel > 0 then
+    exit;
+  fParameters.FncShowDerivatives := ChkFunctDerivatives.Checked;
+end;
+
+method FormReportParameters.ChkAltDescription_CheckedChanged(sender: System.Object; e: System.EventArgs);
+begin
+  if fUpdateLevel > 0 then
+    exit;
+  fParameters.AltDescription := ChkAltDescription.Checked;
 end;
 
 end.

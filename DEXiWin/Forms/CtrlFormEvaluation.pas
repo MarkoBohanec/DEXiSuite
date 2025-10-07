@@ -37,6 +37,7 @@ type
   /// </summary>
   CtrlFormEvaluation = public partial class(CtrlForm)
   private
+    method ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolEvaluateQQ_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuResizeColumns_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolTarget_Click(sender: System.Object; e: System.EventArgs);
@@ -1433,6 +1434,13 @@ end;
 method CtrlFormEvaluation.ItemMenuResizeColumns_Click(sender: System.Object; e: System.EventArgs);
 begin
   ResizeColumns;
+end;
+
+method CtrlFormEvaluation.ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
+begin
+  var lForm := AppUtils.ModelForm(self);
+  if lForm <> nil then
+    lForm.NewReport;
 end;
 
 end.

@@ -49,6 +49,7 @@ type
     method TestTabularClassProbabilities;
     method TestTabularClassProbWhere;
     method TestTabularImpurity;
+    method TestTabularRuleBounds;
     method TestDexiBound;
     method TestDexiValueCell;
     method TestDiscretizeCreate;
@@ -428,9 +429,11 @@ method DexiFunctionsTest.TestTabularProperties;
     aFnc.UpdateFunction;
     var lCount := aFnc.LinCount(true, true);
     var lLinearity := Float(lCount)/aFnc.Count;
+    var lFncLinearity := aFnc.Linearity(true, true);
     var lLinDistance := aFnc.LinDistance(true);
     Assert.IsTrue(Math.Abs(lLinearity - aLinearity) < 0.000001);
     Assert.IsTrue(Math.Abs(lLinDistance - aLinDistance) < 0.000001);
+    Assert.IsTrue(Utils.FloatEq(lLinearity, lFncLinearity));
   end;
 
 begin
@@ -998,6 +1001,63 @@ begin
   Assert.IsTrue(Utils.FltArrayEq(lChiWeights, [36.91950, 26.16099, 36.91950], 0.00001));
 end;
 
+method DexiFunctionsTest.TestTabularRuleBounds;
+begin
+  var Model := LoadModel('Car.dxi');
+  var lCar := Model.AttributeByName('CAR');
+  var fCar := lCar.Funct as DexiTabularFunction;
+  var lComfort := Model.AttributeByName('COMFORT');
+  var fComfort := lComfort.Funct as DexiTabularFunction;
+
+  var lBound := fCar.LowerBoundRules(true, 0);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [0]));
+  lBound := fCar.LowerBoundRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [5]));
+  lBound := fCar.LowerBoundRules(true, 2);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [6, 9]));
+  lBound := fCar.LowerBoundRules(true, 3);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [7, 10]));
+
+  lBound := fCar.UpperBoundRules(true, 0);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [3, 8]));
+  lBound := fCar.UpperBoundRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [5]));
+  lBound := fCar.UpperBoundRules(true, 2);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [6, 9]));
+  lBound := fCar.UpperBoundRules(true, 3);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [11]));
+
+  lBound := fComfort.LowerBoundRules(true, 0);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [0]));
+  lBound := fComfort.LowerBoundRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [16]));
+  lBound := fComfort.LowerBoundRules(true, 2);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [20, 29, 31]));
+
+  lBound := fComfort.UpperBoundRules(true, 0);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [11, 26, 33]));
+  lBound := fComfort.UpperBoundRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [17, 22, 28]));
+  lBound := fComfort.UpperBoundRules(true, 2);
+  Assert.IsTrue(Utils.IntArrayEq(lBound, [35]));
+
+  var lBounds := fComfort.LowerBoundRules(true);
+  Assert.AreEqual(length(lBounds), 3);
+  Assert.IsTrue(Utils.IntArrayEq(lBounds[0], [0]));
+  lBound := fComfort.LowerBoundRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lBounds[1], [16]));
+  lBound := fComfort.LowerBoundRules(true, 2);
+  Assert.IsTrue(Utils.IntArrayEq(lBounds[2], [20, 29, 31]));
+
+  lBounds := fComfort.UpperBoundRules(true);
+  Assert.AreEqual(length(lBounds), 3);
+  Assert.IsTrue(Utils.IntArrayEq(lBounds[0], [11, 26, 33]));
+  lBound := fComfort.LowerBoundRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lBounds[1], [17, 22, 28]));
+  lBound := fComfort.LowerBoundRules(true, 2);
+  Assert.IsTrue(Utils.IntArrayEq(lBounds[2], [35]));
+end;
+
 method DexiFunctionsTest.TestDexiBound;
 begin
   var lBound := new DexiBound(1.0, DexiBoundAssociation.Down);
@@ -1391,6 +1451,15 @@ begin
 
   lSel := lCarTab.SelectRules(true, [0], [2], -1);
   Assert.IsTrue(Utils.IntArrayEq(lSel, [8, 9, 10, 11]));
+
+  lSel := lCarTab.SelectRules(true, 1);
+  Assert.IsTrue(Utils.IntArrayEq(lSel, [5]));
+
+  lSel := lCarTab.SelectRules(true, 0);
+  Assert.IsTrue(Utils.IntArrayEq(lSel, [0, 1, 2, 3, 4, 8]));
+
+  lSel := lCarTab.SelectRules(false, 0);
+  Assert.IsTrue(Utils.IntArrayEq(lSel, [0, 1, 2, 4, 8]));
 
 end;
 

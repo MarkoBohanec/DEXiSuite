@@ -32,5 +32,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)TestDexiDualQP.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)TestDexiDynamic.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)TestDexiClasses.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestDexiWeights.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestDexiSampler.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)TestDexiDecomposition.pas" />
   </ItemGroup>
 </Project>

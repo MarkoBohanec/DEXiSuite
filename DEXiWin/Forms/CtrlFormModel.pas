@@ -35,6 +35,9 @@ type
   /// </summary>
   CtrlFormModel = public partial class(CtrlForm)
   private
+    method ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
+    method ItemMenuDecompose_Click(sender: System.Object; e: System.EventArgs);
+    method ItemMenuFlatten_Click(sender: System.Object; e: System.EventArgs);
     method BtnEditScale_Click(sender: System.Object; e: System.EventArgs);
     method BtnError_Click(sender: System.Object; e: System.EventArgs);
     method BtnSelectScale_Click(sender: System.Object; e: System.EventArgs);
@@ -90,6 +93,8 @@ type
     method SetVisibleElements(aElements: String);
     method GetColumnWidths: IntArray;
     method SetColumnWidths(aWidths: IntArray);
+    method OnExpandedDataWrite(aIndex, aCount: Integer);
+    method RunExpandTables;
   private
     fModel: DexiModel;
     fUpdateLevel := 0;
@@ -103,6 +108,9 @@ type
     fFunctVisible: Boolean := true;
     fAttInserted: Boolean := false;
     fEditChanged: Boolean := false;
+    fDataWriter: DexiExpandedDataWriter;
+    fExpandTablesForm: FormExportExpanded;
+    fFormRunner: FormRunner;
     // DEBUGGING
     fModelCheck: DexiObjectStrings;
     property SelectedNode: DexiAttribute read fSelectedNode;
@@ -124,8 +132,14 @@ type
     method SelectNameEdit;
     method CanImportFunct: Boolean;
     method CanExportFunct: Boolean;
+    method CanExpandTables: Boolean;
+    method CanFlattenTables: Boolean;
+    method CanDecomposeTable: Boolean;
     method ImportFunct(aFileName: String);
-    method ExportFunct(aFileName: String);
+    method ExportFunct(aFileName: String; aAsCsv: Boolean := false);
+    method ExpandTables;
+    method FlattenTables;
+    method DecomposeTable;
     method SaveState;
     method ModelChanged;
     method ResizeColumns;
@@ -472,6 +486,10 @@ begin
     ItemMenuReverseScale);
   AppUtils.Enable((lSelectedAttribute:Funct <> nil) and not lReadOnly,
     ItemMenuDeleteFunction, ItemPopDeleteFunction);
+  AppUtils.Enable(CanFlattenTables and not lReadOnly,
+    ItemMenuFlatten);
+  AppUtils.Enable(CanDecomposeTable and not lReadOnly,
+    ItemMenuDecompose);
   AppUtils.Show(DexiAttribute.AttributeIsAggregate(lSelectedAttribute), FunctionText, LblFunction, BtnEditFunct);
   AppUtils.Enable((lSelectedAttribute:Funct <> nil) or DexiFunction.CanCreateAnyFunctionOn(lSelectedAttribute) and not lReadOnly,
     ItemMenuEditFunction, ItemPopEditFunction, BtnEditFunct);
@@ -627,6 +645,22 @@ begin
   result := SelectedNode:Funct <> nil;
 end;
 
+method CtrlFormModel.CanExpandTables: Boolean;
+begin
+  result := (SelectedNode:Funct <> nil) and (SelectedNode:Funct is DexiTabularFunction);
+end;
+
+method CtrlFormModel.CanFlattenTables: Boolean;
+begin
+  result := (SelectedNode:Funct <> nil) and (SelectedNode:Funct is DexiTabularFunction);
+end;
+
+method CtrlFormModel.CanDecomposeTable: Boolean;
+begin
+  var lFunct := SelectedNode:Funct;
+  result := (lFunct <> nil) and (lFunct is DexiTabularFunction) and (lFunct.ArgCount > 2) and Model.CanAddInputTo(Model.Root);
+end;
+
 method CtrlFormModel.ImportFunct(aFileName: String);
 begin
   if not CanImportFunct then
@@ -644,6 +678,7 @@ begin
   lFunct.LoadFromFile(aFileName, Model.Settings, out lLoaded, out lChanged);
   Model.Modify;
   SaveState;
+  SelectionChanged;
   UpdateForm;
   var lMessage :=
     if lFunct is DexiDiscretizeFunction then DexiString.SDexiDiscrFncImport
@@ -652,12 +687,105 @@ begin
          "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
 end;
 
-method CtrlFormModel.ExportFunct(aFileName: String);
+method CtrlFormModel.ExportFunct(aFileName: String; aAsCsv: Boolean := false);
 begin
   if not CanExportFunct then
     exit;
   var lFunct := SelectedNode:Funct;
-  lFunct.SaveToFile(aFileName, Model.Settings);
+  lFunct.SaveToFile(aFileName, Model.Settings, aAsCsv);
+end;
+
+method CtrlFormModel.OnExpandedDataWrite(aIndex, aCount: Integer);
+begin
+  if fFormRunner = nil then
+    exit;
+  if fFormRunner.Cancelled then
+    fDataWriter.Cancel
+  else
+    fFormRunner.Percentage := Math.Round(100.0 * aIndex / aCount);
+  Application.DoEvents;
+end;
+
+method CtrlFormModel.RunExpandTables;
+begin
+  if ExportTabDialog.FilterIndex = 1 {Tab} then
+    fDataWriter.SaveToTab(ExportTabDialog.FileName, fExpandTablesForm.DataType)
+  else
+    fDataWriter.SaveToCsv(ExportTabDialog.FileName, fExpandTablesForm.DataType, fExpandTablesForm.CsvInvariant);
+  if fFormRunner.Cancelled then
+    begin
+      fFormRunner.Message := "Operation cancelled";
+      fFormRunner.Percentage := 0;
+    end
+  else
+    fFormRunner.Message := "Exported to " + ExportTabDialog.FileName;
+end;
+
+method CtrlFormModel.ExpandTables;
+begin
+  if not CanExpandTables then
+    exit;
+ fExpandTablesForm := new FormExportExpanded;
+ fExpandTablesForm.SetForm(Model, SelectedNode);
+ if fExpandTablesForm.ShowDialog <> DialogResult.OK then
+   exit;
+  if ExportTabDialog.ShowDialog <> DialogResult.OK then
+    exit;
+  var lSamplingEvaluator := new DexiSamplingEvaluator(
+    Model, SelectedNode,
+    fExpandTablesForm.Inputs, not fExpandTablesForm.Sampling, fExpandTablesForm.SamplingSize, fExpandTablesForm.Unique
+   );
+  fDataWriter := new DexiExpandedDataWriter(lSamplingEvaluator, OnDataWrite := @OnExpandedDataWrite);
+  fFormRunner := new FormRunner;
+  fFormRunner.Text := "Expanding decision tables";
+  fFormRunner.Message := "Exporting to " + ExportTabDialog.FileName;
+  fFormRunner.OnRun := @RunExpandTables;
+  fFormRunner.ShowDialog(self);
+  fFormRunner := nil;
+  fExpandTablesForm := nil;
+  fExpandTablesForm := nil;
+end;
+
+method CtrlFormModel.FlattenTables;
+begin
+  if (Model = nil) or (SelectedNode = nil) then
+    exit;
+  var lFlattenTablesForm := new FormFlattenTables;
+  lFlattenTablesForm.SetForm(Model, SelectedNode);
+  if lFlattenTablesForm.ShowDialog <> DialogResult.OK then
+    exit;
+  var lFlattened := Model.FlattenTables(SelectedNode, lFlattenTablesForm.InPlace);
+  if lFlattened = nil then
+    exit;
+  if lFlattenTablesForm.InPlace then
+    DexiAttribute.ReplaceAttribute(SelectedNode, lFlattened)
+  else
+    Model.Root.AddInput(lFlattened);
+  Model.LinkAttributes;
+  Model.Modify;
+  SaveState;
+  UpdateAfterRestructure(lFlattened);
+end;
+
+method CtrlFormModel.DecomposeTable;
+begin
+  if (Model = nil) or (SelectedNode = nil) then
+    exit;
+  var lDecomposeTablesForm := new FormDecomposeTables;
+  lDecomposeTablesForm.SetForm(Model, SelectedNode);
+  if lDecomposeTablesForm.ShowDialog <> DialogResult.OK then
+    exit;
+  if lDecomposeTablesForm.SelectedDecomposition = nil then
+    exit;
+  var lDecomposed :=
+    Model.DecomposeTable(SelectedNode, lDecomposeTablesForm.SelectedDecomposition.Decomposer);
+  if lDecomposed = nil then
+    exit;
+  Model.Root.AddInput(lDecomposed);
+  Model.LinkAttributes;
+  Model.Modify;
+  SaveState;
+  UpdateAfterRestructure(lDecomposed);
 end;
 
 method CtrlFormModel.SaveState;
@@ -1313,7 +1441,13 @@ begin
   var lFunct := SelectedNode:Funct;
   if lFunct = nil then
     if DexiTabularFunction.CanCreateOn(SelectedNode) then
-      lFunct := new DexiTabularFunction(SelectedNode, Rounding := -1)
+      begin
+        if SelectedNode.SpaceSize > DexiTabularFunction.SpaceSizeWarning then
+          if MessageBox.Show(String.Format(DexiString.SDexiCreateFunctionWarning, [SelectedNode.SpaceSize]),
+            "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes then
+            exit;
+        lFunct := new DexiTabularFunction(SelectedNode, Rounding := -1);
+      end
     else if DexiDiscretizeFunction.CanCreateOn(SelectedNode) then
       begin
         lFunct := new DexiDiscretizeFunction(SelectedNode);
@@ -1426,6 +1560,27 @@ end;
 method CtrlFormModel.ItemMenuResizeColumns_Click(sender: System.Object; e: System.EventArgs);
 begin
   ResizeColumns;
+end;
+
+method CtrlFormModel.ItemMenuFlatten_Click(sender: System.Object; e: System.EventArgs);
+begin
+  if not CanFlattenTables then
+    exit;
+  FlattenTables;
+end;
+
+method CtrlFormModel.ItemMenuDecompose_Click(sender: System.Object; e: System.EventArgs);
+begin
+  if not CanFlattenTables then
+    exit;
+  DecomposeTable;
+end;
+
+method CtrlFormModel.ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
+begin
+  var lForm := AppUtils.ModelForm(self);
+  if lForm <> nil then
+    lForm.NewReport;
 end;
 
 end.

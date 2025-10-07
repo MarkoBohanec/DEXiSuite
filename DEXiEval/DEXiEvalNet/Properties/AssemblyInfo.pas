@@ -19,7 +19,7 @@ uses
 [assembly: AssemblyCopyright('Marko Bohanec')]
 [assembly: AssemblyTrademark('')]
 [assembly: AssemblyCulture('')]
-[assembly: AssemblyVersion('1.2.0.1')]
+[assembly: AssemblyVersion('1.3.0.1')]
 [assembly: NeutralResourcesLanguage('')]
 [assembly: ComVisible(false)]
 

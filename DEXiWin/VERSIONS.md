@@ -1,12 +1,36 @@
 DEXiWin Versions
 ================
 
+Version 1.3
+-----------
+
+Released: 2025-10-07
+
+- New functionality:
+  - File/Export:
+    - Export function: Added exporting to CSV
+    - Added: Expand decision tables
+  - Added decision table restructuring: Model Tab Edit/Function: Flatten, Decompose
+  - Decision table reports/representations:
+    - Added representation using boundary rules
+    - Added displaying function properties, numeric evaluations, derivatives
+    - Added displaying advanced weights: Information gain, Gain ratio, Gini gain, Chi2
+  - Reports:
+    - Added Evaluation table report
+    - Added View/Add report to the main menu
+   - Charts: Added color palettes
+
+- Bug and stability fixes:
+  - Update main windows after importing function
+  - Weights report: Global normalized weights were not showing when alone
+
+
 Version 1.2
 -----------
 
 ### Build 1.2.0.2
 
-Released: 2025-10-20
+Released: 2024-10-20
 
 - Change log:
   - Fixed program crashing while editing input values of alternatives using ComboBox

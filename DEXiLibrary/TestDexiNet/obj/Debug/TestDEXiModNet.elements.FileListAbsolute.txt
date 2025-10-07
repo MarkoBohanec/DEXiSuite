@@ -1,0 +1,14 @@
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\TestDEXiModNet.exe
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\TestDEXiModNet.exe.mdb
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\TestDEXiModNet.pdb
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\Elements.dll
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\RemObjects.Elements.EUnit.dll
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\RemObjects.Elements.EUnit.pdb
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\Elements.pdb
+D:\DEXiMod\DEXiMod\TestDEXiModNet\obj\Debug\TestDEXiModNet.elementsResolveAssemblyReference.cache
+D:\DEXiMod\DEXiMod\TestDEXiModNet\obj\Debug\TestDEXiModNet.Properties.Resources.resources
+D:\DEXiMod\DEXiMod\TestDEXiModNet\obj\Debug\TestDEXiModNet.elements.GenerateResource.Cache
+D:\DEXiMod\DEXiMod\TestDEXiModNet\obj\Debug\TestDEXiModNet.exe
+D:\DEXiMod\DEXiMod\TestDEXiModNet\obj\Debug\TestDEXiModNet.pdb
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\Delphi.dll
+D:\DEXiMod\DEXiMod\TestDEXiModNet\bin\Debug\Delphi.pdb

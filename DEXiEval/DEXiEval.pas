@@ -62,7 +62,7 @@ type
   protected
     RunVersion := '';
     const SoftwareName = 'DEXiEval';
-    const SoftwareVersion = '1.2';
+    const SoftwareVersion = '1.3';
     const LicenseSummary =
       SoftwareName + ' is free software that comes with ABSOLUTELY NO WARRANTY;' + Environment.LineBreak +
                      'see ' + SoftwareName + ' -license for details.';

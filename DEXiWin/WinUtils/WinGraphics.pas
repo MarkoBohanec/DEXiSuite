@@ -26,6 +26,235 @@ interface
   DexiUtils;
 
 type
+  ColorPalette = array of Color;
+
+type
+  ColorPalettes = public static class
+  private
+    fPalettes: Dictionary<String, ColorPalette>;
+    const DefaultPalette: ColorPalette = [ // from Excel
+    	Color.FromArgb(153,153,255),
+    	Color.FromArgb(153,51,102),
+    	Color.FromArgb(252,180,65),
+    	Color.FromArgb(128,255,255),
+    	Color.FromArgb(102,0,102),
+    	Color.FromArgb(255,128,128),
+    	Color.FromArgb(0,102,204),
+    	Color.FromArgb(204,204,255),
+    	Color.FromArgb(0,0,128),
+    	Color.FromArgb(255,0,255),
+    	Color.FromArgb(255,255,0),
+    	Color.FromArgb(0,255,255),
+    	Color.FromArgb(128,0,128),
+    	Color.FromArgb(128,0,0),
+    	Color.FromArgb(0,128,128),
+    	Color.FromArgb(0,0,255)
+    ];
+    const BrightPastelPalette: ColorPalette = [
+    	Color.FromArgb(65,140,240),
+    	Color.FromArgb(255,255,128),
+    	Color.FromArgb(224,64,10),
+    	Color.FromArgb(5,100,146),
+    	Color.FromArgb(191,191,191),
+    	Color.FromArgb(26,59,105),
+    	Color.FromArgb(255,227,130),
+    	Color.FromArgb(18,156,221),
+    	Color.FromArgb(202,107,75),
+    	Color.FromArgb(0,92,219),
+    	Color.FromArgb(243,210,136),
+    	Color.FromArgb(80,99,129),
+    	Color.FromArgb(241,185,168),
+    	Color.FromArgb(224,131,10),
+    	Color.FromArgb(120,147,190),
+    	Color.FromArgb(224,201,10)
+    ];
+    const VibrantPalette: ColorPalette = [
+    	Color.FromArgb(0, 0, 255),       
+    	Color.FromArgb(75, 0, 130),     
+    	Color.FromArgb(148, 0, 211),    
+    	Color.FromArgb(230, 69, 0),     
+    	Color.FromArgb(139, 69, 19),    
+    	Color.FromArgb(219, 112, 147),   
+    	Color.FromArgb(128, 0, 128),    
+    	Color.FromArgb(0, 128, 128),    
+    	Color.FromArgb(65, 105, 225),   
+    	Color.FromArgb(80, 219, 149),     
+    	Color.FromArgb(107, 142, 35),     
+    	Color.FromArgb(255, 0, 0),       
+    	Color.FromArgb(255, 127, 0),     
+    	Color.FromArgb(255, 255, 0),     
+    	Color.FromArgb(0, 255, 0),       
+    	Color.FromArgb(0, 255, 255)
+    ];
+    const SaturatedPalette: ColorPalette = [
+  	  Color.FromArgb(255,0,0),
+      Color.FromArgb(0,255,255),
+      Color.FromArgb(0,0,255),
+      Color.FromArgb(255,165,0),
+      Color.FromArgb(238,130,238),
+      Color.FromArgb(0,255,0),
+      Color.FromArgb(147,112,219),
+      Color.FromArgb(255,215,0),
+      Color.FromArgb(128,0,128),
+      Color.FromArgb(255,99,130),
+      Color.FromArgb(169,169,169),
+      Color.FromArgb(255,255,152),
+      Color.FromArgb(75,0,130),
+      Color.FromArgb(210,180,255),
+      Color.FromArgb(138,138,0),
+      Color.FromArgb(0,100,0)
+    ];
+    const PastelPalette: ColorPalette = [
+    	Color.FromArgb(255, 105, 180),
+    	Color.FromArgb(255, 215, 0),
+    	Color.FromArgb(0, 191, 255),
+    	Color.FromArgb(128, 0, 128),
+    	Color.FromArgb(255, 165, 0),
+    	Color.FromArgb(34, 139, 34),
+    	Color.FromArgb(75, 0, 130),
+    	Color.FromArgb(238, 84, 144),
+    	Color.FromArgb(245, 222, 179),
+    	Color.FromArgb(95, 158, 160),
+    	Color.FromArgb(240, 230, 140),
+    	Color.FromArgb(181, 101, 29),
+    	Color.FromArgb(135, 206, 235),
+    	Color.FromArgb(220, 20, 60),
+    	Color.FromArgb(143, 188, 143),
+    	Color.FromArgb(160, 82, 45)
+    ];
+    const DeepPalette: ColorPalette = [
+    	Color.FromArgb(30, 144, 255),
+    	Color.FromArgb(238, 128, 33),
+    	Color.FromArgb(34, 139, 34),
+    	Color.FromArgb(75, 0, 130),
+    	Color.FromArgb(220, 20, 60),
+    	Color.FromArgb(64, 224, 208),
+    	Color.FromArgb(218, 165, 32),
+    	Color.FromArgb(240, 50, 230),
+    	Color.FromArgb(135, 206, 235),
+    	Color.FromArgb(184, 134, 11),
+    	Color.FromArgb(121, 85, 72),
+    	Color.FromArgb(100, 149, 237),
+    	Color.FromArgb(160, 32, 255),
+    	Color.FromArgb(224, 176, 255),
+    	Color.FromArgb(0, 128, 128)
+      ];
+    const NaturalPalette: ColorPalette = [
+	    Color.FromArgb(34, 139, 34),
+	    Color.FromArgb(240, 230, 140),
+	    Color.FromArgb(160, 82, 45),
+	    Color.FromArgb(135, 206, 235),
+	    Color.FromArgb(75, 0, 130),
+	    Color.FromArgb(181, 101, 29),
+	    Color.FromArgb(95, 158, 160),
+	    Color.FromArgb(220, 20, 60),
+	    Color.FromArgb(143, 188, 143),
+	    Color.FromArgb(218, 165, 32),
+	    Color.FromArgb(245, 222, 179),
+	    Color.FromArgb(64, 224, 208),
+	    Color.FromArgb(184, 134, 11),
+	    Color.FromArgb(121, 85, 72),
+	    Color.FromArgb(100, 149, 237),
+	    Color.FromArgb(30, 144, 255)
+    ];
+    const BoldPalette: ColorPalette = [
+    	Color.FromArgb(220, 20, 60),
+    	Color.FromArgb(240, 50, 230),
+    	Color.FromArgb(64, 224, 208),
+    	Color.FromArgb(34, 139, 34),
+    	Color.FromArgb(255, 105, 180),
+    	Color.FromArgb(238, 128, 33),
+    	Color.FromArgb(100, 149, 237),
+    	Color.FromArgb(160, 32, 255),
+    	Color.FromArgb(224, 176, 255),
+    	Color.FromArgb(245, 222, 179),
+    	Color.FromArgb(181, 101, 29),
+    	Color.FromArgb(135, 206, 235),
+    	Color.FromArgb(218, 165, 32),
+    	Color.FromArgb(75, 0, 130),
+    	Color.FromArgb(95, 158, 160),
+    	Color.FromArgb(30, 144, 255)
+    ];
+    const CleanPalette: ColorPalette = [
+      Color.FromArgb(0, 0, 255),
+      Color.FromArgb(0, 255, 0),
+      Color.FromArgb(255, 0, 0),
+      Color.FromArgb(0, 255, 255),
+      Color.FromArgb(255, 0, 255),
+      Color.FromArgb(255, 255, 0),
+      Color.FromArgb(112, 112, 112),
+      Color.FromArgb(96, 96, 255),
+      Color.FromArgb(96, 255, 96),
+      Color.FromArgb(255, 96, 96),
+      Color.FromArgb(0, 160, 255),
+      Color.FromArgb(160, 0, 255),
+      Color.FromArgb(0, 255, 160),
+      Color.FromArgb(160, 255, 0),
+      Color.FromArgb(255, 0, 160),
+      Color.FromArgb(255, 160, 0)
+    ];
+    const LightPalette: ColorPalette = [
+      Color.FromArgb(255, 153, 153),
+      Color.FromArgb(153, 255, 153),
+      Color.FromArgb(153, 153, 255),
+      Color.FromArgb(255, 255, 153),
+      Color.FromArgb(255, 153, 255),
+      Color.FromArgb(153, 255, 255),
+      Color.FromArgb(255, 204, 0),
+      Color.FromArgb(204, 255, 0),
+      Color.FromArgb(0, 204, 255),
+      Color.FromArgb(255, 255, 204),
+      Color.FromArgb(255, 204, 204),
+      Color.FromArgb(204, 204, 255),
+      Color.FromArgb(204, 204, 0),
+      Color.FromArgb(255, 153, 204),
+      Color.FromArgb(204, 153, 102),
+      Color.FromArgb(160, 176, 204)
+    ];
+    const Combined1Palette: ColorPalette = [
+      Color.FromArgb(255, 102, 102),
+      Color.FromArgb(102, 255, 102),
+      Color.FromArgb(102, 102, 255),
+      Color.FromArgb(255, 255, 102),
+      Color.FromArgb(255, 102, 255),
+      Color.FromArgb(102, 255, 255),
+      Color.FromArgb(153, 0, 0),
+      Color.FromArgb(0, 153, 0),
+      Color.FromArgb(0, 0, 153),
+      Color.FromArgb(153, 153, 0),
+      Color.FromArgb(153, 0, 153),
+      Color.FromArgb(0, 153, 153),
+      Color.FromArgb(102, 204, 204),
+      Color.FromArgb(204, 153, 0),
+      Color.FromArgb(255, 51, 102),
+      Color.FromArgb(112, 112, 112)
+    ];
+    const Combined2Palette: ColorPalette = [
+      Color.FromArgb(51, 204, 255),
+      Color.FromArgb(153, 204, 0),
+      Color.FromArgb(255, 102, 51),
+      Color.FromArgb(204, 204, 102),
+      Color.FromArgb(51, 102, 204),
+      Color.FromArgb(102, 153, 51),
+      Color.FromArgb(153, 51, 102),
+      Color.FromArgb(102, 102, 153),
+      Color.FromArgb(204, 204, 255),
+      Color.FromArgb(153, 153, 0),
+      Color.FromArgb(204, 51, 102),
+      Color.FromArgb(102, 51, 0),
+      Color.FromArgb(102, 153, 204),
+      Color.FromArgb(102, 102, 255),
+      Color.FromArgb(128, 128, 128),
+      Color.FromArgb(255, 102, 255)
+   ];
+  public
+    class constructor;
+    property Palette[aName: String]: ColorPalette read fPalettes[aName]; default;
+    property Palettes: ImmutableList<String> read fPalettes.Keys;
+    property Count: Integer read fPalettes.Count;
+  end;
+
+type
   WinChartParameters = public extension class (DexiChartParameters)
   protected
     method GetBackgroundColor: Color;
@@ -120,41 +349,6 @@ type
     const MinChartHeight = 150;
     const MinChartRectWidth = 100;
     const MinChartRectHeight = 100;
-    const DefaultPalette = [
-      // Excel
-		  Color.FromArgb(153,153,255),
-			Color.FromArgb(153,51,102),
-			Color.FromArgb(255,255,128),
-			Color.FromArgb(128,255,255),
-			Color.FromArgb(102,0,102),
-			Color.FromArgb(255,128,128),
-			Color.FromArgb(0,102,204),
-			Color.FromArgb(204,204,255),
-			Color.FromArgb(0,0,128),
-			Color.FromArgb(255,0,255),
-			Color.FromArgb(255,255,0),
-			Color.FromArgb(0,255,255),
-			Color.FromArgb(128,0,128),
-			Color.FromArgb(128,0,0),
-			Color.FromArgb(0,128,128),
-			Color.FromArgb(0,0,255),
-      // BrightPastel
-			Color.FromArgb(65, 140, 240),
-			Color.FromArgb(252, 180, 65),
-			Color.FromArgb(224, 64, 10),
-			Color.FromArgb(5, 100, 146),
-			Color.FromArgb(191, 191, 191),
-			Color.FromArgb(26, 59, 105),
-			Color.FromArgb(255, 227, 130),
-			Color.FromArgb(18, 156, 221),
-			Color.FromArgb(202, 107, 75),
-			Color.FromArgb(0, 92, 219),
-			Color.FromArgb(243, 210, 136),
-			Color.FromArgb(80, 99, 129),
-			Color.FromArgb(241, 185, 168),
-			Color.FromArgb(224, 131, 10),
-			Color.FromArgb(120, 147, 190)
-    ];
     method AllocateResources; virtual; empty;
     method DisposeResources; virtual; empty;
     method Measure; virtual; empty;
@@ -174,7 +368,7 @@ type
     property Width: Integer read fWidth;
     property Height: Integer read fHeight;
     property Border: ImgBorder read fBorder write fBorder;
-    property Palette: array of Color := DefaultPalette;
+    property Palette: ColorPalette := ColorPalettes["Default"];
   end;
 
 type
@@ -545,6 +739,27 @@ implementation
 
 {$REGION WinChartParameters}
 
+class constructor ColorPalettes;
+begin
+  fPalettes := new Dictionary<String, ColorPalette>;
+  fPalettes.Add("Default", DefaultPalette);
+  fPalettes.Add("BrightPastel", BrightPastelPalette);
+  fPalettes.Add("Vibrant", VibrantPalette);
+  fPalettes.Add("Saturated", SaturatedPalette);
+  fPalettes.Add("Pastel", PastelPalette);
+  fPalettes.Add("Deep", DeepPalette);
+  fPalettes.Add("Natural", NaturalPalette);
+  fPalettes.Add("Bold", BoldPalette);
+  fPalettes.Add("Clean", CleanPalette);
+  fPalettes.Add("Light", LightPalette);
+  fPalettes.Add("Combined1", Combined1Palette);
+  fPalettes.Add("Combined2", Combined2Palette);
+end;
+
+{$ENDREGION}
+
+{$REGION WinChartParameters}
+
 method WinChartParameters.GetBackgroundColor: Color;
 begin
   var lData := new ColorData(BackgroundColorInfo);
@@ -856,6 +1071,9 @@ begin
   fAltOrder :=
     if aAltOrder = nil then Utils.RangeArray(fAltCount, 0)
     else aAltOrder;
+  Palette := ColorPalettes[aParameters.ColorPaletteName];
+  if length(Palette) <= 0 then
+    Palette := ColorPalettes["Default"];
 end;
 
 method DexiEvalChart.AllocateResources;

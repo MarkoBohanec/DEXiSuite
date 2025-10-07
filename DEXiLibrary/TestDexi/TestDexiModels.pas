@@ -41,13 +41,15 @@ begin
   Assert.IsTrue(lSettings.ExpandEmpty);
   Assert.IsTrue(lSettings.CheckBounds);
   Assert.IsTrue(lSettings.HasFullReports);
-  Assert.IsTrue(lSettings.HasFullWeights);
+  Assert.IsTrue(lSettings.HasDefWeights);
+  Assert.IsFalse(lSettings.HasFullWeights);
   Assert.IsTrue(lSettings.SelectedReport[1]);
   Assert.IsTrue(lSettings.SelectedWeight[1]);
 
   lSettings.SelectedReport[1] := false;
   lSettings.SelectedWeight[1] := false;
   Assert.IsFalse(lSettings.HasFullReports);
+  Assert.IsFalse(lSettings.HasDefWeights);
   Assert.IsFalse(lSettings.HasFullWeights);
   Assert.IsFalse(lSettings.SelectedReport[1]);
   Assert.IsFalse(lSettings.SelectedWeight[1]);

@@ -14,6 +14,9 @@ type
   CtrlFormEvaluation = public partial class
   {$REGION Windows Control Designer generated fields}
   private
+    ItemMenuViewAddReport: System.Windows.Forms.ToolStripMenuItem;
+    toolStripSeparator5: System.Windows.Forms.ToolStripSeparator;
+    
     ItemMenuEvaluateQQ: System.Windows.Forms.ToolStripMenuItem;
     ItemToolEvaluateQQ: System.Windows.Forms.ToolStripButton;
     ItemMenuResizeColumns: System.Windows.Forms.ToolStripMenuItem;
@@ -148,6 +151,8 @@ begin
   self.ItemViewAltShowAll := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemViewAltHideAll := new System.Windows.Forms.ToolStripMenuItem();
   self.toolStripSeparator16 := new System.Windows.Forms.ToolStripSeparator();
+  self.toolStripSeparator5 := new System.Windows.Forms.ToolStripSeparator();
+  self.ItemMenuViewAddReport := new System.Windows.Forms.ToolStripMenuItem();
   self.FormTool := new System.Windows.Forms.ToolStrip();
   self.ItemToolAltDescr := new System.Windows.Forms.ToolStripButton();
   self.ItemToolEditValue := new System.Windows.Forms.ToolStripButton();
@@ -206,7 +211,7 @@ begin
   self.FormMenu.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuEdit, self.ItemMenuAnalysis, self.ItemMenuView]));
   self.FormMenu.Location := new System.Drawing.Point(0, 0);
   self.FormMenu.Name := 'FormMenu';
-  self.FormMenu.Size := new System.Drawing.Size(1332, 24);
+  self.FormMenu.Size := new System.Drawing.Size(1307, 24);
   self.FormMenu.TabIndex := 0;
   self.FormMenu.Text := 'menuStrip1';
   self.ItemMenuEdit.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.toolStripSeparator8, self.ItemMenuAltDescr, self.ItemMenuEditValue, self.ItemMenuValueEditor, self.toolStripSeparator18, self.ItemMenuAddAlternativeLeft, self.ItemMenuAddAlternativeRight, self.ItemMenuDeleteAlternative, self.ItemMenuDuplicateAlternative, self.toolStripSeparator10, self.ItemMenuMoveLeft, self.ItemMenuMoveRight, self.toolStripSeparator1, self.ItemMenuCopy, self.ItemMenuPaste]));
@@ -328,7 +333,7 @@ begin
   self.ItemMenuEvaluateQQ.Size := new System.Drawing.Size(271, 22);
   self.ItemMenuEvaluateQQ.Text := 'Qualitative-Quantitative evaluation ...';
   self.ItemMenuEvaluateQQ.Click += new System.EventHandler(self.ItemToolEvaluateQQ_Click);
-  self.ItemMenuView.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuExpandAll, self.ItemMenuExpandOne, self.ItemMenuCollapseAll, self.ItemMenuCollapseOne, self.ItemMenuResizeColumns, self.toolStripSeparator6, self.ItemMenuViewDescription, self.ItemMenuViewScale, self.ItemMenuViewAlternatives]));
+  self.ItemMenuView.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuExpandAll, self.ItemMenuExpandOne, self.ItemMenuCollapseAll, self.ItemMenuCollapseOne, self.ItemMenuResizeColumns, self.toolStripSeparator6, self.ItemMenuViewDescription, self.ItemMenuViewScale, self.ItemMenuViewAlternatives, self.toolStripSeparator5, self.ItemMenuViewAddReport]));
   self.ItemMenuView.MergeAction := System.Windows.Forms.MergeAction.Insert;
   self.ItemMenuView.MergeIndex := 2;
   self.ItemMenuView.Name := 'ItemMenuView';
@@ -384,10 +389,17 @@ begin
   self.ItemViewAltHideAll.Click += new System.EventHandler(self.ItemViewAltHideAll_Click);
   self.toolStripSeparator16.Name := 'toolStripSeparator16';
   self.toolStripSeparator16.Size := new System.Drawing.Size(115, 6);
+  self.toolStripSeparator5.Name := 'toolStripSeparator5';
+  self.toolStripSeparator5.Size := new System.Drawing.Size(171, 6);
+  self.ItemMenuViewAddReport.Image := DEXiWin.Properties.Resources.ImgReport;
+  self.ItemMenuViewAddReport.Name := 'ItemMenuViewAddReport';
+  self.ItemMenuViewAddReport.Size := new System.Drawing.Size(174, 22);
+  self.ItemMenuViewAddReport.Text := 'Add report';
+  self.ItemMenuViewAddReport.Click += new System.EventHandler(self.ItemMenuViewAddReport_Click);
   self.FormTool.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolAltDescr, self.ItemToolEditValue, self.ItemToolValueEditor, self.toolStripSeparator2, self.ItemToolAddAlternativeLeft, self.ItemToolAddAlternativeRight, self.ItemToolDeleteAlternative, self.ItemToolDuplicateAlternative, self.toolStripSeparator3, self.ItemToolMoveLeft, self.ItemToolMoveRight, self.toolStripSeparator7, self.ItemToolExpandAll, self.ItemToolExpandOne, self.ItemToolCollapseAll, self.ItemToolCollapseOne, self.toolStripSeparator17, self.ItemToolCopy, self.ItemToolPaste, self.toolStripSeparator4, self.ItemToolSelExpl, self.ItemToolPlusMinus, self.ItemToolTarget, self.ItemToolCompare, self.ItemToolEvaluateQQ]));
   self.FormTool.Location := new System.Drawing.Point(0, 24);
   self.FormTool.Name := 'FormTool';
-  self.FormTool.Size := new System.Drawing.Size(1332, 25);
+  self.FormTool.Size := new System.Drawing.Size(1307, 25);
   self.FormTool.TabIndex := 1;
   self.FormTool.Text := 'toolStrip1';
   self.ItemToolAltDescr.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -571,7 +583,7 @@ begin
   self.TreeViewEvaluation.SelectColumnsOnRightClick := false;
   self.TreeViewEvaluation.SelectColumnsOnRightClickBehaviour := BrightIdeasSoftware.ObjectListView.ColumnSelectBehaviour.None;
   self.TreeViewEvaluation.ShowGroups := false;
-  self.TreeViewEvaluation.Size := new System.Drawing.Size(1332, 717);
+  self.TreeViewEvaluation.Size := new System.Drawing.Size(1307, 717);
   self.TreeViewEvaluation.TabIndex := 2;
   self.TreeViewEvaluation.UseCellFormatEvents := true;
   self.TreeViewEvaluation.UseCompatibleStateImageBehavior := false;
@@ -720,7 +732,7 @@ begin
   self.Controls.Add(self.FormTool);
   self.Controls.Add(self.FormMenu);
   self.Name := 'CtrlFormEvaluation';
-  self.Size := new System.Drawing.Size(1332, 766);
+  self.Size := new System.Drawing.Size(1307, 766);
   self.VisibleChanged += new System.EventHandler(self.CtrlFormEvaluation_VisibleChanged);
   self.FormMenu.ResumeLayout(false);
   self.FormMenu.PerformLayout();

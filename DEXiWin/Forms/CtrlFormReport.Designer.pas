@@ -14,6 +14,9 @@ type
   CtrlFormReport = public partial class
   {$REGION Windows Control Designer generated fields}
   private
+    ItemMenuViewAddReport: System.Windows.Forms.ToolStripMenuItem;
+    toolStripSeparator5: System.Windows.Forms.ToolStripSeparator;
+    
     ItemPopCropImage: System.Windows.Forms.ToolStripMenuItem;
     ItemPopCropMetafile: System.Windows.Forms.ToolStripMenuItem;
     ItemPopCropBitmap: System.Windows.Forms.ToolStripMenuItem;
@@ -149,6 +152,8 @@ begin
   self.ItemMenuZoom25 := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuZoom10 := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuBrowse := new System.Windows.Forms.ToolStripMenuItem();
+  self.toolStripSeparator5 := new System.Windows.Forms.ToolStripSeparator();
+  self.ItemMenuViewAddReport := new System.Windows.Forms.ToolStripMenuItem();
   self.FormTool := new System.Windows.Forms.ToolStrip();
   self.ItemToolSettings := new System.Windows.Forms.ToolStripButton();
   self.ItemToolPrint := new System.Windows.Forms.ToolStripButton();
@@ -206,10 +211,9 @@ begin
   self.FormMenu.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuFile, self.ItemMenuEdit, self.ItemMenuView]));
   self.FormMenu.Location := new System.Drawing.Point(0, 0);
   self.FormMenu.Name := 'FormMenu';
-  self.FormMenu.Size := new System.Drawing.Size(1502, 24);
+  self.FormMenu.Size := new System.Drawing.Size(1307, 24);
   self.FormMenu.TabIndex := 0;
   self.FormMenu.Text := 'menuStrip1';
-  self.FormMenu.ItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(self.FormMenu_ItemClicked);
   self.ItemMenuFile.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.FirstFileSeparator, self.ItemMenuSave, self.ItemMenuPrint, self.ItemMenuPageSetup]));
   self.ItemMenuFile.MergeAction := System.Windows.Forms.MergeAction.MatchOnly;
   self.ItemMenuFile.Name := 'ItemMenuFile';
@@ -295,7 +299,7 @@ begin
   self.ItemMenuCropBitmap.Text := 'Crop to bitmap';
   self.ItemMenuCropBitmap.ToolTipText := 'Copy report page as a bitmap and crop it to useful contents';
   self.ItemMenuCropBitmap.Click += new System.EventHandler(self.ItemMenuCropBitmap_Click);
-  self.ItemMenuView.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuViewZoom, self.ItemMenuBrowse]));
+  self.ItemMenuView.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuViewZoom, self.ItemMenuBrowse, self.toolStripSeparator5, self.ItemMenuViewAddReport]));
   self.ItemMenuView.MergeAction := System.Windows.Forms.MergeAction.Insert;
   self.ItemMenuView.MergeIndex := 2;
   self.ItemMenuView.Name := 'ItemMenuView';
@@ -355,11 +359,18 @@ begin
   self.ItemMenuBrowse.Size := new System.Drawing.Size(170, 22);
   self.ItemMenuBrowse.Text := 'Open in browser...';
   self.ItemMenuBrowse.Click += new System.EventHandler(self.ItemToolBrowse_Click);
+  self.toolStripSeparator5.Name := 'toolStripSeparator5';
+  self.toolStripSeparator5.Size := new System.Drawing.Size(167, 6);
+  self.ItemMenuViewAddReport.Image := DEXiWin.Properties.Resources.ImgReport;
+  self.ItemMenuViewAddReport.Name := 'ItemMenuViewAddReport';
+  self.ItemMenuViewAddReport.Size := new System.Drawing.Size(170, 22);
+  self.ItemMenuViewAddReport.Text := 'Add report';
+  self.ItemMenuViewAddReport.Click += new System.EventHandler(self.ItemMenuViewAddReport_Click);
   self.FormTool.ImeMode := System.Windows.Forms.ImeMode.Off;
   self.FormTool.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolSettings, self.ItemToolPrint, self.ItemToolPageSetup, self.ItemToolZoom, self.ItemToolFirst, self.ItemToolPrev, self.ItemToolStartPageEdit, self.ItemToolPageCountLabel, self.ItemToolNext, self.ItemToolLast, self._separator, self.ItemToolCopy, self.ItemToolSave, self.ItemToolBrowse]));
   self.FormTool.Location := new System.Drawing.Point(0, 24);
   self.FormTool.Name := 'FormTool';
-  self.FormTool.Size := new System.Drawing.Size(1502, 25);
+  self.FormTool.Size := new System.Drawing.Size(1307, 25);
   self.FormTool.TabIndex := 1;
   self.FormTool.Text := 'toolStrip1';
   self.ItemToolSettings.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -452,6 +463,7 @@ begin
   self.ItemToolPrev.Text := 'Previous Page';
   self.ItemToolPrev.Click += new System.EventHandler(self.ItemToolPrev_Click);
   self.ItemToolStartPageEdit.AutoSize := false;
+  self.ItemToolStartPageEdit.Font := new System.Drawing.Font('Segoe UI', 9.0);
   self.ItemToolStartPageEdit.Name := 'ItemToolStartPageEdit';
   self.ItemToolStartPageEdit.Size := new System.Drawing.Size(32, 23);
   self.ItemToolStartPageEdit.TextBoxTextAlign := System.Windows.Forms.HorizontalAlignment.Center;
@@ -512,7 +524,7 @@ begin
   self.Viewer.Document := nil;
   self.Viewer.Location := new System.Drawing.Point(0, 49);
   self.Viewer.Name := 'Viewer';
-  self.Viewer.Size := new System.Drawing.Size(1502, 717);
+  self.Viewer.Size := new System.Drawing.Size(1307, 717);
   self.Viewer.TabIndex := 2;
   self.Viewer.StartPageChanged += new System.EventHandler(self.Viewer_StartPageChanged);
   self.ReportMenu.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemPopActualSize, self.ItemPopFullPage, self.ItemPopPageWidth, self.ItemPopTwoPages, self.toolStripSeparator2, self.ItemPopCropImage, self.toolStripSeparator4, self.ItemPopSettings]));
@@ -581,14 +593,14 @@ begin
   self.PanelMessage.Dock := System.Windows.Forms.DockStyle.Top;
   self.PanelMessage.Location := new System.Drawing.Point(0, 49);
   self.PanelMessage.Name := 'PanelMessage';
-  self.PanelMessage.Size := new System.Drawing.Size(1502, 40);
+  self.PanelMessage.Size := new System.Drawing.Size(1307, 40);
   self.PanelMessage.TabIndex := 3;
   self.LblMessage.BackColor := System.Drawing.SystemColors.AppWorkspace;
   self.LblMessage.Dock := System.Windows.Forms.DockStyle.Fill;
   self.LblMessage.Font := new System.Drawing.Font('Microsoft Sans Serif', 8.25, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, (238 as System.Byte));
   self.LblMessage.Location := new System.Drawing.Point(0, 0);
   self.LblMessage.Name := 'LblMessage';
-  self.LblMessage.Size := new System.Drawing.Size(1502, 40);
+  self.LblMessage.Size := new System.Drawing.Size(1307, 40);
   self.LblMessage.TabIndex := 0;
   self.LblMessage.Text := 'Making report ...';
   self.LblMessage.TextAlign := System.Drawing.ContentAlignment.MiddleCenter;
@@ -603,7 +615,7 @@ begin
   self.Controls.Add(self.FormTool);
   self.Controls.Add(self.FormMenu);
   self.Name := 'CtrlFormReport';
-  self.Size := new System.Drawing.Size(1502, 766);
+  self.Size := new System.Drawing.Size(1307, 766);
   self.VisibleChanged += new System.EventHandler(self.CtrlFormReport_VisibleChanged);
   self.Leave += new System.EventHandler(self.CtrlFormReport_Leave);
   self.FormMenu.ResumeLayout(false);

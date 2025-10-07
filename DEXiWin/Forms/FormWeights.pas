@@ -34,6 +34,7 @@ type
   /// </summary>
   FormWeights = partial public class(System.Windows.Forms.Form)
   private
+    
     method BtnApply_Click(sender: System.Object; e: System.EventArgs);
     method BtnOK_Click(sender: System.Object; e: System.EventArgs);
     method BtnMax100_Click(sender: System.Object; e: System.EventArgs);

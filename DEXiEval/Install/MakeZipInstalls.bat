@@ -2,7 +2,7 @@ rem Make DEXiEval portable .zip installation packages (to be unpacked at the tar
 rem Required: Info zip http://infozip.sourceforge.net/ (or equivalent command-line zip archive maker)
 rem Required: tar utility at c:\Windows\System32\tar
 setlocal
-set Version=_1.2
+set Version=_1.3
 set Binary=Release
 if "%1"="D" set Binary=Debug
 set ZipName=DEXiEval%Version%.zip

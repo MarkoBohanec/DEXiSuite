@@ -29,5 +29,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)DexiQQ.pas" />
     <Compile Include="DexiQQ2.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)DexiDynamic.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)DexiWeights.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)DexiSampler.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)DexiDecomposition.pas" />
   </ItemGroup>
 </Project>

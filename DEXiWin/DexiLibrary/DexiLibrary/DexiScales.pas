@@ -85,6 +85,7 @@ type
     class method NewContinuousScale: DexiContinuousScale;
     class method ScaleIsContinuous(aScale: DexiScale): Boolean;
     class method ScaleIsDiscrete(aScale: DexiScale): Boolean;
+    class method ScaleIsDistributable(aScale: DexiScale): Boolean;
     class method AssignmentCompatibleScales(aTo, aFrom: DexiScale): Boolean;
     class method ValueInScaleBounds(aValue: DexiValue; aScale: DexiScale): Boolean;
     class method ValueIntoScaleBounds(aValue: DexiValue; aScale: DexiScale): DexiValue;
@@ -362,6 +363,11 @@ end;
 class method DexiScale.ScaleIsDiscrete(aScale: DexiScale): Boolean;
 begin
   result := (aScale <> nil) and aScale.IsDiscrete;
+end;
+
+class method DexiScale.ScaleIsDistributable(aScale: DexiScale): Boolean;
+begin
+  result := (aScale <> nil) and aScale.IsDistributable;
 end;
 
 class method DexiScale.AssignmentCompatibleScales(aTo, aFrom: DexiScale): Boolean;

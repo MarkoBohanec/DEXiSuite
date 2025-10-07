@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-	<Product Name="DEXiWin" Manufacturer="Jožef Stefan Institute" Id="*" UpgradeCode="0A403748-D01C-4DE8-ACCE-5F1492394503" Language="1033" Codepage="1252" Version="1.2.0.2">
+	<Product Name="DEXiWin" Manufacturer="Jožef Stefan Institute" Id="*" UpgradeCode="0A403748-D01C-4DE8-ACCE-5F1492394503" Language="1033" Codepage="1252" Version="1.3.0.1">
 		<Package Id="*" Keywords="Installer" Description="DEXiWin Installer" Comments="DEX Decision Modeling Software" Manufacturer="JSI" InstallerVersion="200" InstallScope="perMachine" Languages="1033" Compressed="yes" SummaryCodepage="1252"/>
 		<MajorUpgrade AllowDowngrades="no" AllowSameVersionUpgrades="yes" Disallow="no" IgnoreRemoveFailure="no" MigrateFeatures="yes" Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of [ProductName] is already installed."/>
 		<MediaTemplate EmbedCab="yes"/>

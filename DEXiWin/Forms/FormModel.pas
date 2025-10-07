@@ -80,10 +80,12 @@ type
     method SaveFileAs;
     method CheckFileSave: Boolean;
     method AddReportTab(aReport: DexiReportGroup; aCloseable: Boolean): ClosableTabPage;
+    method NewReport(aName: String := nil);
     method CanUndo: Boolean;
     method CanRedo: Boolean;
     method CanImportFunct: Boolean;
     method CanExportFunct: Boolean;
+    method CanExpandTables: Boolean;
     method SaveState;
     method Undo;
     method Redo;
@@ -93,6 +95,7 @@ type
     method ImportAlternatives;
     method ExportFunction;
     method ImportFunction;
+    method ExpandTables;
     method SignalDataChanged;
     method OpenTreeGraphic;
     method TabIndex(aForm: CtrlForm): Integer;
@@ -182,6 +185,22 @@ begin
   result := lPage;
 end;
 
+method FormModel.NewReport(aName: String := nil);
+begin
+  if Model = nil then
+    exit;
+  if aName = nil then
+    aName := DexiString.SDexiNewReport;
+  var lFormat := Model.ReportFormat;
+  var lParameters := new DexiReportParameters(Model);
+  var lReports := new DexiReportGroup(lParameters, lFormat);
+  lReports.Title := DexiString.SDexiNewReport;
+  Model.Reports.Add(lReports);
+  SaveState;
+  var lReportTab := AddReportTab(lReports, true);
+  ModelTabs.TabsCtrl.SelectedTab := lReportTab;
+end;
+
 method FormModel.CanUndo: Boolean;
 begin
   result := fUndoRedo.CanUndo;
@@ -204,6 +223,13 @@ begin
   result :=
     if (ModelControl = nil) or not ModelControl.Visible then false
     else ModelControl.CanExportFunct;
+end;
+
+method FormModel.CanExpandTables: Boolean;
+begin
+  result :=
+    if (ModelControl = nil) or not ModelControl.Visible then false
+    else ModelControl.CanExpandTables;
 end;
 
 method FormModel.SaveState;
@@ -463,19 +489,22 @@ begin
   if ExportAltDialog.ShowDialog <> DialogResult.OK then
     exit;
   SelectAlternativesToExport;
-  var lTable := new DexiAlternativesTable(Model);
-  lTable.LoadFromModel(Model);
-  case ExportAltDialog.FilterIndex of
-    1: lTable.SaveToTabFile(ExportAltDialog.FileName);
-    2: lTable.SaveToCSVFile(ExportAltDialog.FileName);
-    3:
-      begin
-        var lSettings := new DexiJsonSettings(Model.Settings.JsonSettings);
-        lSettings.IncludeModel := false;
-        lSettings.IncludeAlternatives := true;
-        Model.SaveToJsonFile(ExportAltDialog.FileName, lSettings);
-      end;
-  end;
+  if ExportAltDialog.FilterIndex = 3 then // Json
+    begin
+      var lSettings := new DexiJsonSettings(Model.Settings.JsonSettings);
+      lSettings.IncludeModel := false;
+      lSettings.IncludeAlternatives := true;
+      Model.SaveToJsonFile(ExportAltDialog.FileName, lSettings);
+    end
+  else // via table
+    begin
+      var lTable := new DexiAlternativesTable(Model);
+      lTable.LoadFromModel(Model);
+      case ExportAltDialog.FilterIndex of
+        1: lTable.SaveToTabFile(ExportAltDialog.FileName);
+        2: lTable.SaveToCSVFile(ExportAltDialog.FileName);
+       end;
+    end;
   Model.AltExclude := [];
 end;
 
@@ -530,7 +559,7 @@ method FormModel.ExportFunction;
 begin
   if ExportFncDialog.ShowDialog <> DialogResult.OK then
     exit;
-  ModelControl.ExportFunct(ExportFncDialog.FileName);
+  ModelControl.ExportFunct(ExportFncDialog.FileName, ExportFncDialog.FilterIndex = 2 {CSV});
 end;
 
 method FormModel.ImportFunction;
@@ -540,6 +569,13 @@ begin
   if ImportFncDialog.ShowDialog <> DialogResult.OK then
     exit;
   ModelControl.ImportFunct(ImportFncDialog.FileName);
+end;
+
+method FormModel.ExpandTables;
+begin
+  if not CanExpandTables then
+    exit;
+  ModelControl.ExpandTables;
 end;
 
 method FormModel.SignalDataChanged;

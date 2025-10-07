@@ -35,6 +35,7 @@ type
   /// </summary>
   CtrlFormAlternatives = public partial class(CtrlForm)
   private
+    method ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolMoveDown_Click(sender: System.Object; e: System.EventArgs);
     method ItemToolMoveUp_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuResetVertical_Click(sender: System.Object; e: System.EventArgs);
@@ -1272,6 +1273,13 @@ begin
       DoEnter;
     end;
 
+end;
+
+method CtrlFormAlternatives.ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
+begin
+  var lForm := AppUtils.ModelForm(self);
+  if lForm <> nil then
+    lForm.NewReport;
 end;
 
 end.

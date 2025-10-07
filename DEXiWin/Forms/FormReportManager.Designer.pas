@@ -14,6 +14,7 @@ type
   FormReportManager = partial class
   {$REGION Windows Form Designer generated fields}
   private
+    ItemToolAddEvalTab: System.Windows.Forms.ToolStripMenuItem;
     ItemToolAddStat: System.Windows.Forms.ToolStripMenuItem;
     ItemPopShow: System.Windows.Forms.ToolStripMenuItem;
     
@@ -89,6 +90,7 @@ begin
   self.ItemToolSettings := new System.Windows.Forms.ToolStripButton();
   self.ItemToolAdd := new System.Windows.Forms.ToolStripDropDownButton();
   self.ItemToolAddModel := new System.Windows.Forms.ToolStripMenuItem();
+  self.ItemToolAddStat := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemToolAddAttInfo := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemToolAddAttTree := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemToolAddAttDescr := new System.Windows.Forms.ToolStripMenuItem();
@@ -98,6 +100,7 @@ begin
   self.ItemToolAddWeights := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemToolAddAlt := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemToolAddEval := new System.Windows.Forms.ToolStripMenuItem();
+  self.ItemToolAddEvalTab := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemToolDelete := new System.Windows.Forms.ToolStripButton();
   self.ItemToolDuplicate := new System.Windows.Forms.ToolStripButton();
   self.ItemToolOpen := new System.Windows.Forms.ToolStripDropDownButton();
@@ -133,7 +136,6 @@ begin
   self.CtrlFormat := new DexiWin.CtrlRptFormat();
   self.HeaderFormat := new BrightIdeasSoftware.HeaderFormatStyle();
   self.AutoImages := new System.Windows.Forms.ImageList(self.components);
-  self.ItemToolAddStat := new System.Windows.Forms.ToolStripMenuItem();
   self.FormTool.SuspendLayout();
   self.ButtonPanel.SuspendLayout();
   self.TablePannel.SuspendLayout();
@@ -156,7 +158,7 @@ begin
   self.ItemToolSettings.Text := 'Report parameters';
   self.ItemToolSettings.Click += new System.EventHandler(self.ItemToolSettings_Click);
   self.ItemToolAdd.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-  self.ItemToolAdd.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolAddModel, self.ItemToolAddStat, self.ItemToolAddAttInfo, self.ItemToolAddAttTree, self.ItemToolAddAttDescr, self.ItemToolAddScales, self.ItemAddFnc, self.ItemToolAddFncSum, self.ItemToolAddWeights, self.ItemToolAddAlt, self.ItemToolAddEval]));
+  self.ItemToolAdd.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolAddModel, self.ItemToolAddStat, self.ItemToolAddAttInfo, self.ItemToolAddAttTree, self.ItemToolAddAttDescr, self.ItemToolAddScales, self.ItemAddFnc, self.ItemToolAddFncSum, self.ItemToolAddWeights, self.ItemToolAddAlt, self.ItemToolAddEval, self.ItemToolAddEvalTab]));
   self.ItemToolAdd.Image := (resources.GetObject('ItemToolAdd.Image') as System.Drawing.Image);
   self.ItemToolAdd.ImageTransparentColor := System.Drawing.Color.Magenta;
   self.ItemToolAdd.Name := 'ItemToolAdd';
@@ -167,6 +169,11 @@ begin
   self.ItemToolAddModel.Text := '&Model description';
   self.ItemToolAddModel.ToolTipText := 'Model name and description';
   self.ItemToolAddModel.Click += new System.EventHandler(self.ItemToolAddModel_Click);
+  self.ItemToolAddStat.Name := 'ItemToolAddStat';
+  self.ItemToolAddStat.Size := new System.Drawing.Size(200, 22);
+  self.ItemToolAddStat.Text := 'Model statistics';
+  self.ItemToolAddStat.ToolTipText := 'Model statistics';
+  self.ItemToolAddStat.Click += new System.EventHandler(self.ItemToolAddStat_Click);
   self.ItemToolAddAttInfo.Name := 'ItemToolAddAttInfo';
   self.ItemToolAddAttInfo.Size := new System.Drawing.Size(200, 22);
   self.ItemToolAddAttInfo.Text := 'Attribute &information';
@@ -213,6 +220,11 @@ begin
   self.ItemToolAddEval.Text := '&Evaluation results';
   self.ItemToolAddEval.ToolTipText := 'Show model structure together evaluation results';
   self.ItemToolAddEval.Click += new System.EventHandler(self.ItemToolAddEval_Click);
+  self.ItemToolAddEvalTab.Name := 'ItemToolAddEvalTab';
+  self.ItemToolAddEvalTab.Size := new System.Drawing.Size(200, 22);
+  self.ItemToolAddEvalTab.Text := 'Evaluation table';
+  self.ItemToolAddEvalTab.ToolTipText := 'Show alternatives and evaluation results in an Alt\Att tabular form';
+  self.ItemToolAddEvalTab.Click += new System.EventHandler(self.ItemToolAddEvalTab_Click);
   self.ItemToolDelete.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
   self.ItemToolDelete.Image := (resources.GetObject('ItemToolDelete.Image') as System.Drawing.Image);
   self.ItemToolDelete.ImageTransparentColor := System.Drawing.Color.Magenta;
@@ -437,11 +449,6 @@ begin
   self.AutoImages.Images.SetKeyName(1, 'ImgAutoDominance');
   self.AutoImages.Images.SetKeyName(2, 'ImgAutoWeights');
   self.AutoImages.Images.SetKeyName(3, 'ImgAutoAll');
-  self.ItemToolAddStat.Name := 'ItemToolAddStat';
-  self.ItemToolAddStat.Size := new System.Drawing.Size(200, 22);
-  self.ItemToolAddStat.Text := 'Model statistics';
-  self.ItemToolAddStat.ToolTipText := 'Model statistics';
-  self.ItemToolAddStat.Click += new System.EventHandler(self.ItemToolAddStat_Click);
   self.AutoScaleDimensions := new System.Drawing.SizeF(6.0, 13.0);
   self.AutoScaleMode := System.Windows.Forms.AutoScaleMode.Font;
   self.ClientSize := new System.Drawing.Size(729, 575);

@@ -41,8 +41,7 @@ type
   /// </summary>
   CtrlFormReport = public partial class(CtrlForm, ITabReportCtrlForm)
   private
-    method FormMenu_ItemClicked(sender: System.Object; e: System.Windows.Forms.ToolStripItemClickedEventArgs);
-    
+    method ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuCropMetafile_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuCropBitmap_Click(sender: System.Object; e: System.EventArgs);
     method ItemMenuEditAddReport_Click(sender: System.Object; e: System.EventArgs);
@@ -677,11 +676,11 @@ begin
       end;
 end;
 
-method CtrlFormReport.FormMenu_ItemClicked(sender: System.Object; e: System.Windows.Forms.ToolStripItemClickedEventArgs);
+method CtrlFormReport.ItemMenuViewAddReport_Click(sender: System.Object; e: System.EventArgs);
 begin
-
+  var lForm := AppUtils.ModelForm(self);
+  if lForm <> nil then
+    lForm.NewReport;
 end;
-
-
 
 end.

@@ -134,6 +134,7 @@ type
     const TabChar = #9;
     const DefaultTabSkip = 8;
     const DefaultSeparator = ';';
+    class var Rnd: Random := new Random;
     property TabSkip: Integer := DefaultTabSkip;
     property Separator: Char := DefaultSeparator;
 
@@ -196,6 +197,11 @@ type
     method BreakToLines(aString: String): ImmutableList<String>;
     method BreakToWords(aString: String): ImmutableList<String>;
 
+    method NeedsQuotes(aStr: String; aQuote: Char := '"'; aAvoid: String := ''): Boolean;
+    method QuoteStr(aStr: String; aQuote: Char := '"'; aAvoid: String := ''): String;
+    method UnQuoteStr(aStr: String; aQuote: Char := '"'): String;
+    method TabbedToCsv(aString: String; aInvariant: Boolean): String;
+
     // FILE NAMES
 
     method FileExtension(aFileName: String): String;
@@ -213,6 +219,7 @@ type
     method IntArrayMove(const aArr: IntArray; aFromIdx, aToIdx: Integer): IntArray;
     method IntArrayExchange(var aArr: IntArray; aFromIdx, aToIdx: Integer);
     method RangeArray(const aLen: Integer; aFrom: Integer; aStep: Integer := 1): IntArray;
+    method IntArraySelect(const aArr: IntArray; aElementCondition: Predicate<Integer>): IntArray;
     method IntArraySubset(const aArr: IntArray; aIndexCondition: Predicate<Integer>): IntArray;
     method IntArraySubset(const aArr: IntArray; aIndices: IntArray): IntArray;
     method IntArraySubset(const aArr: IntArray; aSelect: BoolArray): IntArray;
@@ -288,6 +295,10 @@ type
     method MergeIndex(aIdx, aFrom, aTo: Integer): Integer;
     method ReverseIndex(aIdx, aLow, aHigh: Integer): Integer;
     method ReverseFloat(aFlt, aLow, aHigh: Float): Float;
+
+    // RANDOM
+    method NextIntRandom(aFrom, aTo: Integer): Integer;
+    method NextFltRandom(aFrom, aTo: Float): Float;
 
     // DATE TIME
     method ISODateTimeStr(aDateTime: DateTime): String;
@@ -1020,6 +1031,77 @@ begin
   result := aString.Split(' ');
 end;
 
+method Utils.NeedsQuotes(aStr: String; aQuote: Char := '"'; aAvoid: String := ''): Boolean;
+begin
+  if String.IsNullOrEmpty(aStr) then
+    exit false;
+  for i := 0 to aStr.Length - 1 do
+    begin
+      var c := aStr[i];
+      if (c not in ['!'..'~']) or (c = aQuote) or (aAvoid.IndexOf(c) >= 0) then
+        exit true;
+    end;
+  result := false;
+end;
+
+method Utils.QuoteStr(aStr: String; aQuote: Char := '"'; aAvoid: String := ''): String;
+begin
+  result := aStr;
+  if (aAvoid = nil) or NeedsQuotes(aStr, aQuote, aAvoid) then
+    begin
+      var s := new StringBuilder;
+      s.Append(aQuote);
+      for i := 0 to aStr.Length - 1 do
+        begin
+          var c := aStr[i];
+          s.Append(c);
+          if c = aQuote then
+            s.Append(c);
+        end;
+      s.Append(aQuote);
+      result := s.ToString;
+    end;
+end;
+
+method Utils.UnQuoteStr(aStr: String; aQuote: Char := '"'): String;
+begin
+  result := aStr;
+  if aStr.StartsWith(aQuote) and aStr.EndsWith(aQuote) and (aStr.Length > 1) then
+  begin
+    var s := new StringBuilder;
+    var q := false;
+    for i := 1 to aStr.Length - 2 do
+      if aStr[i] = aQuote then
+        begin
+          if q then
+            s.Append(aQuote);
+          q := not q;
+        end
+      else
+        begin
+          if q then
+            s.Append(aQuote);
+          s.Append(aStr[i]);
+          q := false;
+        end;
+    if q then
+      s.Append(aQuote);
+    result := s.ToString;
+  end;
+end;
+
+method Utils.TabbedToCsv(aString: String; aInvariant: Boolean): String;
+begin
+  if String.IsNullOrEmpty(aString) then
+    exit aString;
+  var lDelim := if aInvariant then ',' else ';';
+  var lFields := aString.Split(Utils.TabChar);
+  var lResults := new String[lFields.Count];
+  for i := 0 to lFields.Count - 1 do
+    lResults[i] := QuoteStr(lFields[i]);
+  result := String.Join(lDelim, lResults);
+end;
+
 {$ENDREGION}
 
 {$REGION FILE NAMES}
@@ -1162,6 +1244,24 @@ begin
       result[i] := aFrom;
       aFrom := aFrom + aStep;
     end;
+end;
+
+method Utils.IntArraySelect(const aArr: IntArray; aElementCondition: Predicate<Integer>): IntArray;
+begin
+  if aArr = nil then
+    exit nil;
+  var lCount := 0;
+  for i := low(aArr) to high(aArr) do
+    if aElementCondition(aArr[i]) then
+      inc(lCount);
+  result := NewIntArray(lCount);
+  var x := 0;
+  for i := low(aArr) to high(aArr) do
+    if aElementCondition(aArr[i]) then
+      begin
+        result[x] := aArr[i];
+        inc(x);
+      end;
 end;
 
 method Utils.IntArraySubset(const aArr: IntArray; aIndexCondition: Predicate<Integer>): IntArray;
@@ -1761,6 +1861,24 @@ end;
 method Utils.ReverseFloat(aFlt, aLow, aHigh: Float): Float;
 begin
   result := aHigh - (aFlt - aLow);
+end;
+
+{$ENDREGION}
+
+{$REGION RANDOM}
+
+method Utils.NextIntRandom(aFrom, aTo: Integer): Integer;
+require
+  aFrom <= aTo;
+begin
+  result := Rnd.NextInt(aTo - aFrom + 1) + aFrom;
+end;
+
+method Utils.NextFltRandom(aFrom, aTo: Float): Float;
+require
+  aFrom <= aTo;
+begin
+  result := Rnd.NextDouble * (aTo - aFrom) + aFrom;
 end;
 
 {$ENDREGION}

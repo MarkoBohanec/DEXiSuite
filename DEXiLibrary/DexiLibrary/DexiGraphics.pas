@@ -60,6 +60,7 @@ type
     fScatterPointRadius: Integer;
     fRadarPointRadius: Integer;
     fAbaconPointRadius: Integer;
+    fColorPaletteName: String;
   public
     constructor (aSettings: DexiSettings := nil);
     constructor (aParameters: DexiChartParameters);
@@ -91,6 +92,7 @@ type
     property ScatterPointRadius: Integer read fScatterPointRadius write fScatterPointRadius;
     property RadarPointRadius: Integer read fRadarPointRadius write fRadarPointRadius;
     property AbaconPointRadius: Integer read fAbaconPointRadius write fAbaconPointRadius;
+    property ColorPaletteName: String read fColorPaletteName write fColorPaletteName;
   end;
 
 type
@@ -277,6 +279,7 @@ begin
   fScatterPointRadius := 10;
   fRadarPointRadius := 3;
   fAbaconPointRadius := 5;
+  fColorPaletteName := "Default";
 end;
 
 constructor DexiChartParameters(aParameters: DexiChartParameters);
@@ -315,6 +318,7 @@ begin
   fScatterPointRadius := aParameters.ScatterPointRadius;
   fRadarPointRadius := aParameters.RadarPointRadius;
   fAbaconPointRadius := aParameters.AbaconPointRadius;
+  fColorPaletteName := aParameters.ColorPaletteName;
 end;
 
 {$ENDREGION}

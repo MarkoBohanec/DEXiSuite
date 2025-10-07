@@ -118,6 +118,27 @@ type
     property CoNorm: EvalCoNormMethod read fCoNorm write SetCoNorm;
   end;
 
+type
+  DexiSamplingEvaluator = public class
+  private
+    fRoot: DexiAttribute;
+    fModel: DexiModel;
+    fInputs: DexiAttributeList;
+    fSampler: DexiSampler;
+    fEvaluator: DexiEvaluator;
+    fIndex: Integer;
+    fCompleted: Boolean;
+  public
+    constructor (aModel: DexiModel; aRoot: DexiAttribute; aInputs: DexiAttributeList; aFull: Boolean; aSampleSize: Integer; aDistinct: Boolean);
+    method Restart;
+    method NextEvaluation: DexiAlternative;
+    property Root: DexiAttribute read fRoot write fRoot;
+    property Inputs: DexiAttributeList read fInputs;
+    property Evaluator: DexiEvaluator read fEvaluator write fEvaluator;
+    property SampleSize: Integer read fSampler.SampleSize;
+    property &Index: Integer read fIndex;
+  end;
+
 implementation
 
 {$IFDEF JAVA}
@@ -645,6 +666,52 @@ begin
   result := 0;
   for each lAlt in aList do
     result := Math.Max(result, lAlt.Value);
+end;
+
+{$ENDREGION}
+
+{$REGION DexiSamplingEvaluator}
+
+constructor DexiSamplingEvaluator(aModel: DexiModel; aRoot: DexiAttribute; aInputs: DexiAttributeList;
+                                  aFull: Boolean; aSampleSize: Integer; aDistinct: Boolean);
+require
+  aModel <> nil;
+  aRoot <> nil;
+  aInputs <> nil;
+  aInputs.Count > 0;
+begin
+  inherited constructor;
+  fModel := aModel;
+  fRoot := aRoot;
+  fInputs := DexiAttributeList.CopyList(aInputs);
+  fSampler := 
+    if aFull then new DexiSampler(aInputs)
+    else if aDistinct then new DexiRandomDistinctSampler(aInputs, aSampleSize)
+    else new DexiRandomSampler(aInputs, aSampleSize);
+  fEvaluator := new DexiEvaluator(fModel, EvalType := EvaluationType.AsSet, PruneAt := fInputs);
+  fCompleted := false;
+  fIndex := 0;
+end;
+
+method DexiSamplingEvaluator.Restart;
+begin
+  fSampler.Restart;
+  fCompleted := false;
+  fIndex := 0;
+end;
+
+method DexiSamplingEvaluator.NextEvaluation: DexiAlternative;
+begin
+  if fCompleted then
+    exit nil;
+  var lSample := fSampler.Sample;
+  var lAlt := new DexiAlternative(Utils.IntToStr(fIndex));
+  for i := 0 to fInputs.Count - 1 do
+    lAlt[fInputs[i]] := new DexiIntSingle(lSample[i]);
+  fEvaluator.Evaluate(lAlt, fRoot);
+  result := lAlt;
+  fCompleted := not fSampler.Next;
+  inc(fIndex);
 end;
 
 {$ENDREGION}

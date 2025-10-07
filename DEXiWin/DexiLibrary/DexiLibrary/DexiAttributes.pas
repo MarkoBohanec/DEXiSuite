@@ -75,6 +75,7 @@ type
     method GetNodeStatus: DexiNodeStatus;
     method InclInputs(aList: DexiAttributeList; aCond: AttributeCondition := nil);
     method TryParentPath(aSep: String := nil): String;
+    method GetOutValCount: Integer;
     method GetAltCount: Integer;
     method GetAltValue(aIdx: Integer): DexiValue;
     method SetAltValue(aIdx: Integer; aValue: DexiValue);
@@ -97,6 +98,7 @@ type
     class method AttributeAtLevelIntersection(aAtt: DexiAttribute; aLevel: Integer; aIncludeLinked: Boolean := false): Boolean;
     class method PruneList(aAttribute: DexiAttribute; aLevel: Integer): DexiAttributeList;
     class method ReplaceAttribute(aOld, aNew: DexiAttribute);
+    class method SpaceSizeOf(aAtts: sequence of DexiAttribute): Int64;
 
     constructor (aName: String := ''; aDesc: String := '');
     method Clear;
@@ -105,6 +107,7 @@ type
     method IndexOfValue(aName: String): Integer;
     method Domain: IntArray;
     method Dimension: IntArray;
+    method DimensionString: String;
     method Affects(aAtt: DexiAttribute): Boolean;
     method Depends(aAtt: DexiAttribute): Boolean;
     method AffectsFunction: Boolean;
@@ -114,6 +117,7 @@ type
     method CollectBasic(aList: DexiAttributeList);
     method CollectBasicNonLinked(aList: DexiAttributeList);
     method CollectBasicForEvaluation(aList: DexiAttributeList);
+    method CollectBasicForExpansion(aList: DexiAttributeList);
     method CollectAggregate(aList: DexiAttributeList);
     method CollectLevel(aList: DexiAttributeList; aLevel: Integer; aIncludeLinked: Boolean := false);
     method CollectLevelIntersection(aList: DexiAttributeList; aLevel: Integer; aIncludeLinked: Boolean := false);
@@ -122,6 +126,7 @@ type
     method CollectBasic: DexiAttributeList;
     method CollectBasicNonLinked: DexiAttributeList;
     method CollectBasicForEvaluation: DexiAttributeList;
+    method CollectBasicForExpansion: DexiAttributeList;
     method CollectAggregate: DexiAttributeList;
     method CollectLevel(aLevel: Integer; aIncludeLinked: Boolean := false): DexiAttributeList;
     method CollectLevelIntersection(aLevel: Integer; aIncludeLinked: Boolean := false): DexiAttributeList;
@@ -159,6 +164,8 @@ type
     method FullSet: IntSet;
     method IsFullSet(aSet: IntSet): Boolean;
     method NumValues(aNum: Float; aIncLow: Boolean := true; aIncHgh: Boolean := true): IntSet;
+    method CopyAltValues: DexiValueList;
+    method CopyAltValuesFrom(aFrom: DexiAttribute);
     method EvalAlternative(aIdx: Integer); deprecated;
     method EvalSubtree(aIdx: Integer); deprecated;
     method Evaluation; deprecated;
@@ -179,6 +186,7 @@ type
     property SpaceSize: Int64 read GetSpaceSize;
     property Funct: DexiFunction read fFunction write fFunction;
     property Scale: DexiScale read fScale write fScale;
+    property OutValCount: Integer read GetOutValCount;
     property AltCount: Integer read GetAltCount;
     property AltValues: DexiValueList read fAltValues;
     property AltValue[aIdx: Integer]: DexiValue read GetAltValue write SetAltValue;
@@ -474,6 +482,21 @@ begin
     end;
 end;
 
+method DexiAttribute.DimensionString: String;
+begin
+  var lInp := Dimension;
+  var sb := new StringBuilder;
+  for i := low(lInp) to high(lInp) do
+    begin
+      if i > 0 then
+        sb.Append('×');
+      sb.Append(Utils.IntToStr(lInp[i]));
+    end;
+  sb.Append(' => ');
+  sb.Append(Utils.IntToStr(OutValCount));
+  result := sb.ToString;
+end;
+
 method DexiAttribute.Affects(aAtt: DexiAttribute): Boolean;
 begin
   result := false;
@@ -542,6 +565,18 @@ begin
       end;
 end;
 
+method DexiAttribute.CollectBasicForExpansion(aList: DexiAttributeList);
+begin
+  CollectBasicForEvaluation(aList);
+  // check for numeric attributes and exchange them to their parents
+  for i := 0 to aList.Count - 1 do
+    begin
+      var lAtt := aList[i];
+      if DexiScale.ScaleIsContinuous(lAtt:Scale) and (lAtt:Parent <> nil) then
+        aList[i] := lAtt.Parent;
+    end;
+end;
+
 method DexiAttribute.CollectAggregate(aList: DexiAttributeList);
 begin
   CollectInputs(aList, @AttributeIsAggregate);
@@ -595,6 +630,12 @@ method DexiAttribute.CollectBasicForEvaluation: DexiAttributeList;
 begin
   result := new DexiAttributeList;
   CollectBasicForEvaluation(result);
+end;
+
+method DexiAttribute.CollectBasicForExpansion: DexiAttributeList;
+begin
+  result := new DexiAttributeList;
+  CollectBasicForExpansion(result);
 end;
 
 method DexiAttribute.CollectAggregate: DexiAttributeList;
@@ -787,6 +828,28 @@ begin
   aNew.Parent := lParent;
 end;
 
+class method DexiAttribute.SpaceSizeOf(aAtts: sequence of DexiAttribute): Int64;
+begin
+  var lCount := 0;
+  result := 1;
+  for each lAtt in aAtts do
+    begin
+      inc(lCount);
+      if lAtt:Scale = nil then
+        exit -1
+      else if not lAtt.Scale.IsDistributable then
+        exit -1
+      else
+        try
+          result := result * lAtt.Scale.Count;
+        except
+          exit -1;
+        end;
+    end;
+  if lCount <= 0 then
+    exit 0;
+end;
+
 method DexiAttribute.DeleteInputs;
 begin
   fInputs := nil;
@@ -852,6 +915,13 @@ begin
     else if aScale.IsDiscrete then DexiScale.AssignmentCompatibleScales(Scale, aScale)
     else if aScale.IsContinuous then lContinuous and DexiScale.AssignmentCompatibleScales(Scale, aScale)
     else false;
+end;
+
+method DexiAttribute.GetOutValCount: Integer;
+begin
+  result :=
+    if Scale = nil then 0
+    else Scale.Count;
 end;
 
 method DexiAttribute.GetAltCount: Integer;
@@ -1111,6 +1181,22 @@ begin
       if IsIn then
         Values.IntSetInclude(var result, i);
     end;
+end;
+
+method DexiAttribute.CopyAltValues: DexiValueList;
+begin
+  if fAltValues = nil then
+    exit nil;
+  result := new DexiValueList;
+  for each lValue in fAltValues do
+    result.Add(DexiValue.CopyValue(lValue));
+end;
+
+method DexiAttribute.CopyAltValuesFrom(aFrom: DexiAttribute);
+begin
+  fAltValues :=
+    if aFrom = nil then new DexiValueList
+    else aFrom.CopyAltValues;
 end;
 
 method DexiAttribute.EvalAlternative(aIdx: Integer);

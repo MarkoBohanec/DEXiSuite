@@ -38,6 +38,7 @@ type
       SDexiStatistics = 'Attributes: {0} ({1} basic, {2} linked, {3} aggregate)   |   Scales: {4}   |   Functions: {5}   |   Options: {6}';
       SDexiNewAttribute = 'New';
       SDexiNewAlternative = 'New';
+      SDexiNewReport = 'New Report';
       SDexiAddBasic = 'Adding a new attribute will delete the function "{0}".'+ #13 +
                     'Do you still want to add a new attribute?';
       SDexiDelBasic = 'Do you want to delete basic attribute "{0}"?';
@@ -128,7 +129,9 @@ type
       SDexiQQOutValues = 'At least two output values required for QQ evaluation';
       SDexiQQArgs = 'At least one function argument required for QQ evaluation';
       SDexiMultilinFunct = "Function is not fully determined and is thus unsuitable for multilinear interpolation";
-
+      SDexiCreateFunctionWarning = "You are about to create a decision table of size {0}, which is a lot." +
+                                   "Editing can be slow and difficult."#13+
+                                   "Are you sure to create such a decision table?";
       SPathSeparator = '/';
       SPathSeparators: array of String = [SPathSeparator, '|', '\', '#', '&', '@', '$', '_', ';', ':', '.', ',', '?', '!', '=', '*', '+', '^', '%'];
       SConcatenateValue = '+';
@@ -187,6 +190,7 @@ type
       RTree = 'Attribute tree';
       RDescriptions = 'Attribute descriptions';
       REvaluationResults = 'Evaluation results';
+      REvaluationTable = 'Evaluation table';
       RQQEvaluationResults = 'Qualitative-Quantitative evaluation results';
       RAlternatives = 'Alternatives';
       RScale = 'Scale';
@@ -217,14 +221,37 @@ type
       RQQ1 = 'QQ1';
       RQQ2 = 'QQ2';
       RItems = 'Items';
+      RInconsistentRules = 'Inconsistent rules';
       RDefined = 'Defined';
       RDetermined = 'Determined';
+      RConsistent = 'Consistent';
+      RLinearity = 'Linearity';
+      RSymmetric = 'Symmetric';
+      RYes = 'Yes';
+      RNo = 'No';
+      RLowerBounds = 'Lower bounds';
+      RUpperBounds = 'Upper bounds';
       RStatus = 'Status';
+      RValue='Value';
       RValues='Values';
       RAttFncSummary ='Function summary';
       RSelectiveExplanation = 'Selective explanation';
       RWeakPoints = 'Weak points';
       RStrongPoints = 'Strong points';
+      RProperty = 'Property';
+      RNumArguments = 'Number of inputs';
+      RNumOutValues = 'Number of classes';
+      RSpace = 'Space';
+      RSpaceSize = 'Space size';
+      REnteredRules = 'Entered rules';
+      RAllWeightsEntered = 'Weights (entered rules)';
+      RAllWeightsAll = 'Weights (all rules)';
+      RActualWeights = 'Actual';
+      RNormalizedWeights = 'Normalized';
+      RInfGain = 'Inf.Gain';
+      RGainRatio = 'GainRatio';
+      RGiniGain = 'GiniGain';
+      RChiSquare = 'Chi2';
       RNormalizedMarginalValues = 'Normalized marginal values';
       RMarginalValues = 'Marginal values';
 //      RAttribute='Attribute';
@@ -235,6 +262,8 @@ type
       RWeightsTree = 'Weights tree';
       RLocal = 'Local';
       RGlobal = 'Global';
+      RLoc = 'L.';
+      RGlob = 'G.';
       RLocNorm = 'Loc.norm.';
       RGlobNorm = 'Glob.norm.';
       RAltCompare = 'Compare alternatives';

@@ -67,7 +67,7 @@ begin
   self.ImportAltDialog.Filter := 'Tab-delimited|*.*|Comma-separated (CSV)|*.csv|Json|*.json';
   self.ImportAltDialog.Title := 'Import alternatives';
   self.ExportFncDialog.DefaultExt := 'dat';
-  self.ExportFncDialog.Filter := 'Tab-delimited|*.*';
+  self.ExportFncDialog.Filter := 'Tab-delimited|*.tab|Comma-separated (CSV)|*.csv';
   self.ExportFncDialog.Title := 'Export function';
   self.ImportFncDialog.DefaultExt := 'dat';
   self.ImportFncDialog.Filter := 'Tab-delimited|*.*';

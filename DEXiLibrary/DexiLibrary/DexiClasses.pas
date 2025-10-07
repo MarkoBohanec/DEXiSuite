@@ -203,7 +203,7 @@ end;
 
 method DexiLibrary.MinorVersion: Integer;
 begin
-  result := 2;
+  result := 3;
 end;
 
 method DexiLibrary.VersionString: String;

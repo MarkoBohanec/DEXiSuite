@@ -14,6 +14,13 @@ type
   CtrlFormModel = public partial class
   {$REGION Windows Control Designer generated fields}
   private
+    ItemMenuViewAddReport: System.Windows.Forms.ToolStripMenuItem;
+    
+    ItemMenuDecompose: System.Windows.Forms.ToolStripMenuItem;
+    toolStripSeparator19: System.Windows.Forms.ToolStripSeparator;
+    ItemMenuFlatten: System.Windows.Forms.ToolStripMenuItem;
+    ExportTabDialog: System.Windows.Forms.SaveFileDialog;
+    
     ItemPopAttDescr: System.Windows.Forms.ToolStripMenuItem;
     ItemPopSelectScale: System.Windows.Forms.ToolStripMenuItem;
     ItemPopEditScale: System.Windows.Forms.ToolStripMenuItem;
@@ -168,6 +175,9 @@ begin
   self.ItemMenuFunction := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuEditFunction := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuDeleteFunction := new System.Windows.Forms.ToolStripMenuItem();
+  self.toolStripSeparator19 := new System.Windows.Forms.ToolStripSeparator();
+  self.ItemMenuFlatten := new System.Windows.Forms.ToolStripMenuItem();
+  self.ItemMenuDecompose := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuView := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuExpandAll := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuExpandOne := new System.Windows.Forms.ToolStripMenuItem();
@@ -180,6 +190,7 @@ begin
   self.ItemMenuViewScale := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuViewFunction := new System.Windows.Forms.ToolStripMenuItem();
   self.toolStripSeparator17 := new System.Windows.Forms.ToolStripSeparator();
+  self.ItemMenuViewAddReport := new System.Windows.Forms.ToolStripMenuItem();
   self.ItemMenuViewTree := new System.Windows.Forms.ToolStripMenuItem();
   self.FormTool := new System.Windows.Forms.ToolStrip();
   self.ItemToolModelDescr := new System.Windows.Forms.ToolStripButton();
@@ -247,6 +258,7 @@ begin
   self.LblName := new System.Windows.Forms.Label();
   self.ModelSplitter := new System.Windows.Forms.Splitter();
   self.ToolTips := new System.Windows.Forms.ToolTip(self.components);
+  self.ExportTabDialog := new System.Windows.Forms.SaveFileDialog();
   self.FormMenu.SuspendLayout();
   self.FormTool.SuspendLayout();
   (self.TreeViewModel as System.ComponentModel.ISupportInitialize).BeginInit();
@@ -392,22 +404,33 @@ begin
   self.ItemMenuReverseScale.Size := new System.Drawing.Size(143, 22);
   self.ItemMenuReverseScale.Text := '&Reverse scale';
   self.ItemMenuReverseScale.Click += new System.EventHandler(self.ItemMenuReverseScale_Click);
-  self.ItemMenuFunction.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuEditFunction, self.ItemMenuDeleteFunction]));
+  self.ItemMenuFunction.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuEditFunction, self.ItemMenuDeleteFunction, self.toolStripSeparator19, self.ItemMenuFlatten, self.ItemMenuDecompose]));
   self.ItemMenuFunction.Image := DEXiWin.Properties.Resources.ImgFunction;
   self.ItemMenuFunction.Name := 'ItemMenuFunction';
   self.ItemMenuFunction.Size := new System.Drawing.Size(214, 22);
   self.ItemMenuFunction.Text := '&Function';
   self.ItemMenuEditFunction.Image := DEXiWin.Properties.Resources.ImgFunction;
   self.ItemMenuEditFunction.Name := 'ItemMenuEditFunction';
-  self.ItemMenuEditFunction.Size := new System.Drawing.Size(155, 22);
+  self.ItemMenuEditFunction.Size := new System.Drawing.Size(222, 22);
   self.ItemMenuEditFunction.Text := '&Edit function...';
   self.ItemMenuEditFunction.Click += new System.EventHandler(self.ItemMenuEditFunction_Click);
   self.ItemMenuDeleteFunction.Image := DEXiWin.Properties.Resources.ImgFunctionDelete;
   self.ItemMenuDeleteFunction.Name := 'ItemMenuDeleteFunction';
-  self.ItemMenuDeleteFunction.Size := new System.Drawing.Size(155, 22);
+  self.ItemMenuDeleteFunction.Size := new System.Drawing.Size(222, 22);
   self.ItemMenuDeleteFunction.Text := '&Delete function';
   self.ItemMenuDeleteFunction.Click += new System.EventHandler(self.ItemMenuDeleteFunction_Click);
-  self.ItemMenuView.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuExpandAll, self.ItemMenuExpandOne, self.ItemMenuCollapseAll, self.ItemMenuCollapseOne, self.ItemMenuResizeColumns, self.toolStripSeparator6, self.ItemMenuViewAttributePanel, self.ItemMenuViewDescription, self.ItemMenuViewScale, self.ItemMenuViewFunction, self.toolStripSeparator17, self.ItemMenuViewTree]));
+  self.toolStripSeparator19.Name := 'toolStripSeparator19';
+  self.toolStripSeparator19.Size := new System.Drawing.Size(219, 6);
+  self.ItemMenuFlatten.Name := 'ItemMenuFlatten';
+  self.ItemMenuFlatten.Size := new System.Drawing.Size(222, 22);
+  self.ItemMenuFlatten.Text := '&Flatten decision tables...';
+  self.ItemMenuFlatten.ToolTipText := 'Flatten (join) subordinate decision tables into one';
+  self.ItemMenuFlatten.Click += new System.EventHandler(self.ItemMenuFlatten_Click);
+  self.ItemMenuDecompose.Name := 'ItemMenuDecompose';
+  self.ItemMenuDecompose.Size := new System.Drawing.Size(222, 22);
+  self.ItemMenuDecompose.Text := 'Decompose decision table...';
+  self.ItemMenuDecompose.Click += new System.EventHandler(self.ItemMenuDecompose_Click);
+  self.ItemMenuView.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuExpandAll, self.ItemMenuExpandOne, self.ItemMenuCollapseAll, self.ItemMenuCollapseOne, self.ItemMenuResizeColumns, self.toolStripSeparator6, self.ItemMenuViewAttributePanel, self.ItemMenuViewDescription, self.ItemMenuViewScale, self.ItemMenuViewFunction, self.toolStripSeparator17, self.ItemMenuViewAddReport, self.ItemMenuViewTree]));
   self.ItemMenuView.MergeAction := System.Windows.Forms.MergeAction.Insert;
   self.ItemMenuView.MergeIndex := 2;
   self.ItemMenuView.Name := 'ItemMenuView';
@@ -459,6 +482,11 @@ begin
   self.ItemMenuViewFunction.Click += new System.EventHandler(self.ItemMenuViewFunction_Click);
   self.toolStripSeparator17.Name := 'toolStripSeparator17';
   self.toolStripSeparator17.Size := new System.Drawing.Size(171, 6);
+  self.ItemMenuViewAddReport.Image := DEXiWin.Properties.Resources.ImgReport;
+  self.ItemMenuViewAddReport.Name := 'ItemMenuViewAddReport';
+  self.ItemMenuViewAddReport.Size := new System.Drawing.Size(174, 22);
+  self.ItemMenuViewAddReport.Text := 'Add report';
+  self.ItemMenuViewAddReport.Click += new System.EventHandler(self.ItemMenuViewAddReport_Click);
   self.ItemMenuViewTree.Image := DEXiWin.Properties.Resources.DirTopDown;
   self.ItemMenuViewTree.Name := 'ItemMenuViewTree';
   self.ItemMenuViewTree.Size := new System.Drawing.Size(174, 22);
@@ -627,7 +655,7 @@ begin
   self.TreeViewModel.SelectColumnsOnRightClick := false;
   self.TreeViewModel.SelectColumnsOnRightClickBehaviour := BrightIdeasSoftware.ObjectListView.ColumnSelectBehaviour.None;
   self.TreeViewModel.ShowGroups := false;
-  self.TreeViewModel.Size := new System.Drawing.Size(567, 746);
+  self.TreeViewModel.Size := new System.Drawing.Size(567, 717);
   self.TreeViewModel.TabIndex := 2;
   self.TreeViewModel.UseCompatibleStateImageBehavior := false;
   self.TreeViewModel.View := System.Windows.Forms.View.Details;
@@ -786,7 +814,7 @@ begin
   self.ItemPopFindNext.Click += new System.EventHandler(self.ItemMenuFindNext_Click);
   self.FormSplit.Location := new System.Drawing.Point(567, 49);
   self.FormSplit.Name := 'FormSplit';
-  self.FormSplit.Size := new System.Drawing.Size(3, 746);
+  self.FormSplit.Size := new System.Drawing.Size(3, 717);
   self.FormSplit.TabIndex := 3;
   self.FormSplit.TabStop := false;
   self.FormSplit.DoubleClick += new System.EventHandler(self.FormSplit_DoubleClick);
@@ -806,7 +834,7 @@ begin
   self.AttPanel.Dock := System.Windows.Forms.DockStyle.Fill;
   self.AttPanel.Location := new System.Drawing.Point(570, 49);
   self.AttPanel.Name := 'AttPanel';
-  self.AttPanel.Size := new System.Drawing.Size(762, 746);
+  self.AttPanel.Size := new System.Drawing.Size(762, 717);
   self.AttPanel.TabIndex := 4;
   self.BtnEditFunct.Anchor := (System.Windows.Forms.AnchorStyles.Top or System.Windows.Forms.AnchorStyles.Right as System.Windows.Forms.AnchorStyles);
   self.BtnEditFunct.Image := DEXiWin.Properties.Resources.ImgFunction;
@@ -911,13 +939,16 @@ begin
   self.ModelSplitter.Size := new System.Drawing.Size(762, 3);
   self.ModelSplitter.TabIndex := 1;
   self.ModelSplitter.TabStop := false;
+  self.ExportTabDialog.DefaultExt := 'dat';
+  self.ExportTabDialog.Filter := 'Tab-delimited|*.tab|Comma-separated (CSV)|*.csv';
+  self.ExportTabDialog.Title := 'Export decision tables data';
   self.Controls.Add(self.AttPanel);
   self.Controls.Add(self.FormSplit);
   self.Controls.Add(self.TreeViewModel);
   self.Controls.Add(self.FormTool);
   self.Controls.Add(self.FormMenu);
   self.Name := 'CtrlFormModel';
-  self.Size := new System.Drawing.Size(1332, 795);
+  self.Size := new System.Drawing.Size(1332, 766);
   self.FormMenu.ResumeLayout(false);
   self.FormMenu.PerformLayout();
   self.FormTool.ResumeLayout(false);
