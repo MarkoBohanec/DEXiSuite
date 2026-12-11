@@ -1247,7 +1247,7 @@ begin
         for each lNode in lAltValues do
           begin
             if lNode is not JsonObject then
-              raise new DexiJsonException(DexiString.JObjectExpected, 'inputs');
+              raise new DexiJsonException(String.Format(DexiString.JObjectExpected, 'inputs'));
             LoadAttribute(JsonObject(lNode), aAlt);
           end;
     end;
@@ -1266,7 +1266,7 @@ begin
         for each lNode in lAltValues do
           begin
             if lNode is not JsonObject then
-              raise new DexiJsonException(DexiString.JObjectExpected, 'values');
+              raise new DexiJsonException(String.Format(DexiString.JObjectExpected, 'values'));
             LoadAttribute(JsonObject(lNode), lAlt);
           end;
         fResponse.AddAlternative(lAlt);
@@ -1284,7 +1284,7 @@ begin
   for each lNode in aArray.Items do
     begin
       if lNode is not JsonObject then
-        raise new DexiJsonException(DexiString.JObjectExpected, 'alternatives');
+        raise new DexiJsonException(String.Format(DexiString.JObjectExpected, 'alternatives'));
       LoadAlternative(JsonObject(lNode));
     end;
 end;

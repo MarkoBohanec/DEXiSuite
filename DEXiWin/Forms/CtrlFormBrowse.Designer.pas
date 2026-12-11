@@ -123,7 +123,7 @@ begin
   self.FormMenu.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuFile, self.ItemMenuEdit, self.ItemMenuView]));
   self.FormMenu.Location := new System.Drawing.Point(0, 0);
   self.FormMenu.Name := 'FormMenu';
-  self.FormMenu.Size := new System.Drawing.Size(1502, 24);
+  self.FormMenu.Size := new System.Drawing.Size(1527, 24);
   self.FormMenu.TabIndex := 0;
   self.FormMenu.Text := 'menuStrip1';
   self.ItemMenuFile.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.FirstFileSeparator, self.ItemMenuSave, self.ItemMenuPrintPreview, self.ItemMenuPrint]));
@@ -221,7 +221,7 @@ begin
   self.FormTool.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolSettings, self.ItemToolPrintPreview, self.ItemToolZoom, self._separator, self.ItemToolCopy, self.ItemToolSave, self.ItemToolBrowse]));
   self.FormTool.Location := new System.Drawing.Point(0, 24);
   self.FormTool.Name := 'FormTool';
-  self.FormTool.Size := new System.Drawing.Size(1502, 25);
+  self.FormTool.Size := new System.Drawing.Size(1527, 25);
   self.FormTool.TabIndex := 1;
   self.FormTool.Text := 'toolStrip1';
   self.ItemToolSettings.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -341,13 +341,13 @@ begin
   self.Browser.MinimumSize := new System.Drawing.Size(20, 20);
   self.Browser.Name := 'Browser';
   self.Browser.ScriptErrorsSuppressed := true;
-  self.Browser.Size := new System.Drawing.Size(1502, 717);
+  self.Browser.Size := new System.Drawing.Size(1527, 698);
   self.Browser.TabIndex := 2;
   self.Controls.Add(self.Browser);
   self.Controls.Add(self.FormTool);
   self.Controls.Add(self.FormMenu);
   self.Name := 'CtrlFormBrowse';
-  self.Size := new System.Drawing.Size(1502, 766);
+  self.Size := new System.Drawing.Size(1527, 747);
   self.VisibleChanged += new System.EventHandler(self.CtrlFormBrowse_VisibleChanged);
   self.FormMenu.ResumeLayout(false);
   self.FormMenu.PerformLayout();

@@ -1,7 +1,7 @@
 rem Make DEXiWin MSI installation package
 rem Required: WiX Toolset https://wixtoolset.org/
 setlocal
-set Version=_1.3.0.1
+set Version=_1.4.0.1
 set WixPath=C:\Program Files (x86)\WiX Toolset v3.14\bin\
 erase DEXiWin.msi /q
 "%WixPath%\candle.exe" DexiWin.wxs

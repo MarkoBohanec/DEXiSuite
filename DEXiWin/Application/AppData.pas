@@ -2,7 +2,7 @@
 //
 // DEXiWin, DEXi Decision Modeling Software
 //
-// Copyright (C) 2023-2025 Department of Knowledge Technologies, Jožef Stefan Institute
+// Copyright (C) 2023-2026 Department of Knowledge Technologies, Jožef Stefan Institute
 //
 // DEXiWin is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -23,6 +23,7 @@ interface
 uses
   System.Windows.Forms,
   System.Drawing,
+  System.Drawing.Printing,
   RemObjects.Elements.RTL,
   DexiUtils,
   DexiLibrary;
@@ -33,10 +34,10 @@ type
     class property Name: String read 'DEXiWin';
     class property Author: String read 'Marko Bohanec';
     class property MajorVersion: Integer read 1;
-    class property MinorVersion: Integer read 3;
+    class property MinorVersion: Integer read 4;
     class property Version: String read String.Format('{0}.{1}{2}', MajorVersion, MinorVersion, '');
     class property YearFrom: Integer read 2023;
-    class property YearTo: Integer read 2025;
+    class property YearTo: Integer read 2027;
     class property Years: String read
       if YearFrom = YearTo then YearFrom.ToString
       else YearFrom.ToString + '-' + YearTo.ToString;
@@ -58,6 +59,7 @@ type
     property ModelForm: FormModel read fModelForm;
     property CtrlForm: CtrlFormModel read fCtrlForm;
     property FunctionTableStates: Dictionary<DexiFunction, array of Byte> read fFunctionTableStates;
+    property ReportBaseFont := SystemFonts.DefaultFont; lazy;
     constructor (aModel: DexiModel; aModelForm: FormModel; aCtrlForm: CtrlFormModel);
   end;
 
@@ -77,14 +79,17 @@ type
     fModel: weak DexiModel;
     fAppXmlData: Dictionary<String, XmlElement>;
     fAppModSettings: AppModelSettings;
+    fTreeViewXml: XmlElement;
   protected
     class const AppId = 'DEXiWin';
     method MakeAppXmlElement: XmlElement; virtual;
+    method MakeTreeViewXmlElement: XmlElement; virtual;
   public
     constructor (aModel: DexiModel);
     method ReadXml(aXml: XmlElement); override;
     method WriteXml(aXml: XmlElement); override;
     property AppModSettings: AppModelSettings read fAppModSettings;
+    property TreeViewXml: XmlElement read fTreeViewXml;
   end;
 
 // Needed to avoid a major system crash when disposing cell editor controls immediately
@@ -104,6 +109,9 @@ type
     fModelContexts := new Dictionary<DexiModel, ModelContext>;
     fPredefinedScales: DexiScaleList;
   protected
+    class var fPrintersAvailable: nullable Boolean := nil;
+    class method DetectPrinters: Boolean;
+    class method GetPrintersAvailable: Boolean;
     method MakePredefinedScales: DexiScaleList;
   public
     property AppForm: MainForm;
@@ -132,6 +140,9 @@ type
     property TextPageDimensions := new FmtLengths(80, 60); lazy;
     property ToDoQueue := new Queue<Control>;
     property PredefinedScales := MakePredefinedScales; lazy;
+    property NumberOfPrinters := PrinterSettings.InstalledPrinters.Count; lazy;
+    class method RefreshPrinters;
+    class property PrintersAvailable: Boolean read GetPrintersAvailable;
     method Initialize;
     method MakeFonts(aZoom: Float := 1.0);
     method AppParameters(args: array of String);
@@ -308,11 +319,25 @@ begin
   result := lAppData;
 end;
 
+method AppXmlHandler.MakeTreeViewXmlElement: XmlElement;
+// TreeView settings of the model's drawing, if the drawing has been created in this session;
+// otherwise the <TREEVIEW> element read from the file is written back unchanged
+begin
+  var lModelForm := AppData.ModelContext[fModel]:ModelForm;
+  if (lModelForm <> nil) and lModelForm.HasDrawingAlgorithm then
+    fTreeViewXml := DexiTreeDrawXml.Save(lModelForm.DrawingAlgorithm);
+  result := fTreeViewXml;
+end;
+
 method AppXmlHandler.ReadXml(aXml: XmlElement);
 begin
   fAppXmlData := nil;
+  fTreeViewXml := nil;
   if aXml = nil then
     exit;
+  for each lItem in aXml.Elements do
+    if lItem.LocalName = 'TREEVIEW' then
+      fTreeViewXml := lItem;
   var lAppData: XmlElement := nil;
   fAppModSettings := nil;
   fAppXmlData := new Dictionary<String, XmlElement>;
@@ -342,6 +367,9 @@ end;
 
 method AppXmlHandler.WriteXml(aXml: XmlElement);
 begin
+  var lTreeView := MakeTreeViewXmlElement;
+  if lTreeView <> nil then
+    aXml.AddElement(lTreeView);
   var lElement := MakeAppXmlElement;
   if lElement <> nil then
     begin
@@ -466,6 +494,29 @@ end;
 method AppData.RemoveModelContext(aModel: DexiModel);
 begin
   fModelContexts.Remove(aModel);
+end;
+
+class method AppData.DetectPrinters: Boolean;
+begin
+  try
+    result :=
+      (PrinterSettings.InstalledPrinters.Count > 0) and
+      new PrinterSettings().IsValid;     // the default printer exists and answers
+  except
+    result := false;                   // e.g. Win32Exception: spooler not running
+  end;
+end;
+
+class method AppData.GetPrintersAvailable: Boolean;
+begin
+  if fPrintersAvailable = nil then
+    fPrintersAvailable := DetectPrinters;
+  result := fPrintersAvailable;
+end;
+
+class method AppData.RefreshPrinters;
+begin
+  fPrintersAvailable := nil;
 end;
 
 method AppData.MakePredefinedScales: DexiScaleList;

@@ -2,7 +2,7 @@
 //
 // DEXiWin, DEXi Decision Modeling Software
 //
-// Copyright (C) 2023-2025 Department of Knowledge Technologies, Jožef Stefan Institute
+// Copyright (C) 2023-2026 Department of Knowledge Technologies, Jožef Stefan Institute
 //
 // DEXiWin is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,

@@ -130,8 +130,11 @@ type
     property Parameters: DexiReportParameters read fParameters;
     property Format: DexiReportFormat read CtrlFormat.Format;
     property ReportTitle: String read CtrlFormat.ReportTitle;
+    property BaseFont: Font read CtrlFormat.BaseFont write CtrlFormat.BaseFont;
     property SelectedFont: Font read CtrlFormat.SelectedFont;
     property ChangedFont: Boolean read CtrlFormat.ChangedFont;
+    property FontWasSet: Boolean read CtrlFormat.FontWasSet;
+    property FontWasReset: Boolean read CtrlFormat.FontWasReset;
     property RootAttributeSelector: AttributeCondition read fRootAttributeSelector write fRootAttributeSelector;
     property AttributeSelector: AttributeCondition read fAttributeSelector write fAttributeSelector;
     property FormValidate: Func<Boolean> read fFormValidate write fFormValidate;

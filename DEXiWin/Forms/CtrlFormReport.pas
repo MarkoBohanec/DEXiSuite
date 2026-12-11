@@ -82,12 +82,17 @@ type
     fPageSettings: PageSettings;
     fOnRemake: Action;
     fFormMode: Boolean := false;
+    fReportFont: Font;
+    fOverrideFont: Font;
   protected
     method Dispose(disposing: Boolean); override;
     method FontMaker(aTag: Integer; aBaseFont: Font): Font;
     method BrushMaker(aTag: Integer): Brush;
     method SetReport(aReport: DexiReport);
     method RemakeReport;
+    method DetermineReportFont: Font;
+    method GetReportBaseFont: Font;
+    method GetPageArea(out aLandscape: Boolean): RectangleF;
     method ReformatReport;
     method UpdateForm;
     method CommitPageNumber;
@@ -127,8 +132,16 @@ begin
   // TODO: Add any constructor code after InitializeComponent call
   //
 
-  using lPrintDoc := new PrintDocument do
-    fPageSettings := lPrintDoc.DefaultPageSettings.Clone as PageSettings;
+//  using lPrintDoc := new PrintDocument do
+//    fPageSettings := lPrintDoc.DefaultPageSettings.Clone as PageSettings;
+
+  try
+    using lPrintDoc := new PrintDocument do
+      fPageSettings := lPrintDoc.DefaultPageSettings.Clone as PageSettings;
+  except
+    fPageSettings := new PageSettings;
+  end;
+
   if not AppSettings.UseReportBorders then
     begin
       var lBorder := AppSettings.DefaultReportBorder;
@@ -153,18 +166,20 @@ begin
     //
     // TODO: Add custom disposition code here
     //
-    if fParamForm <> nil then
-      begin
-        if not fParamForm.IsDisposed then
-          fParamForm.Dispose;
-        fParamForm := nil;
-      end;
-    if fManagerForm <> nil then
-      begin
-        if not fManagerForm.IsDisposed then
-          fManagerForm.Dispose;
-        fManagerForm := nil;
-      end;
+//    if fParamForm <> nil then
+//      begin
+//        if not fParamForm.IsDisposed then
+//          fParamForm.Dispose;
+//        fParamForm := nil;
+//      end;
+//    if fManagerForm <> nil then
+//      begin
+//        if not fManagerForm.IsDisposed then
+//          fManagerForm.Dispose;
+//        fManagerForm := nil;
+//      end;
+    fParamForm := nil;
+    fManagerForm := nil;
     fReport := nil;
   end;
   inherited Dispose(disposing);
@@ -266,20 +281,73 @@ begin
   fNeedRemake := false;
 end;
 
+method CtrlFormReport.GetReportBaseFont: Font;
+begin
+  var lContext := AppData.ModelContext[Report.Model];
+  result :=
+    if lContext <> nil then lContext.ReportBaseFont
+    else nil;
+end;
+
+method CtrlFormReport.DetermineReportFont: Font;
+begin
+  result :=
+    if fOverrideFont <> nil then fOverrideFont
+    else GetReportBaseFont;
+  if result = nil then
+    result := SystemFonts.DefaultFont;
+end;
+
+method CtrlFormReport.GetPageArea(out aLandscape: Boolean): RectangleF;
+// Returns the page area in hundredths of an inch, as PageSettings.PrintableArea does.
+// PrintableArea and Landscape query the printer driver and raise InvalidPrinterException
+// when no (valid) printer is installed; in that case fall back to a default paper size.
+begin
+  var lFound := false;
+  aLandscape := false;
+  result := RectangleF.Empty;
+  try
+    if fPageSettings.PrinterSettings.IsValid then
+      begin
+        result := fPageSettings.PrintableArea;
+        aLandscape := fPageSettings.Landscape;
+        lFound := (result.Width > 0) and (result.Height > 0);
+      end;
+  except
+    // InvalidPrinterException: no (valid) printer; Win32Exception: e.g. print spooler stopped
+    on Exception do
+      lFound := false;
+  end;
+  if not lFound then
+    begin
+      aLandscape := false;
+      result :=
+        if System.Globalization.RegionInfo.CurrentRegion.IsMetric then
+          new RectangleF(0, 0, 827, 1169)  // A4: 210 x 297 mm
+        else
+          new RectangleF(0, 0, 850, 1100); // Letter: 8.5 x 11 in
+    end;
+end;
+
 method CtrlFormReport.ReformatReport;
 begin
   fFormatter := nil;
   if fReport = nil then
     exit;
   try
-    var lWidth := FmtDistances.Inches(fPageSettings.PrintableArea.Width / 100.0);
-    var lHeight := FmtDistances.Inches(fPageSettings.PrintableArea.Height / 100.0);
-    if fPageSettings.Landscape then
+    var lLandscape: Boolean;
+    var lArea := GetPageArea(out lLandscape);
+    var lWidth := FmtDistances.Inches(lArea.Width / 100.0);
+    var lHeight := FmtDistances.Inches(lArea.Height / 100.0);
+    if lLandscape then
       begin
         var t := lWidth;
         lWidth := lHeight;
         lHeight := t;
       end;
+    fReportFont := DetermineReportFont;
+    Report.Format.FontName := fReportFont.Name;
+    Report.Format.FontSize := fReportFont.Size;
     fFormatter := new RptImageFormatter(Report.Report,
       new RptDimensions(lWidth, lHeight),
       new RptBorders(
@@ -287,15 +355,18 @@ begin
         FmtDistances.Inches(fPageSettings.Margins.Right / 100.0),
         FmtDistances.Inches(fPageSettings.Margins.Top / 100.0),
         FmtDistances.Inches(fPageSettings.Margins.Bottom / 100.0)
-        )
+        ),
+        nil,
+        fReportFont
     );
     fFormatter.UseMetafile := true;
     fFormatter.FontMaker := @FontMaker;
     fFormatter.BrushMaker := @BrushMaker;
-    if fParamForm <> nil then
-      fFormatter.DefaultFont := fParamForm.SelectedFont;
-    if fManagerForm <> nil then
-      fFormatter.DefaultFont := fManagerForm.SelectedFont;
+    fReportFont := fFormatter.DefaultFont;
+//    if fParamForm <> nil then
+//      fFormatter.DefaultFont := fParamForm.SelectedFont
+//    else if fManagerForm <> nil then
+//      fFormatter.DefaultFont := fManagerForm.SelectedFont;
     if fDocument <> nil then
       fDocument.Dispose;
     fDocument := new RptPrintDocument(fFormatter);
@@ -332,12 +403,13 @@ begin
     ItemPopCropMetafile, ItemPopCropBitmap,
     ItemMenuCopyImage, ItemPopCropImage,
     ItemToolSave, ItemMenuSave,
-    ItemToolPrint, ItemToolPageSetup,
-    ItemMenuPrint, ItemMenuPageSetup,
     ItemToolZoom, ItemMenuViewZoom, ItemPopActualSize, ItemPopFullPage, ItemPopPageWidth, ItemPopTwoPages,
     ItemToolFirst, ItemToolLast,
     ItemMenuBrowse,
     ItemToolStartPageEdit, ItemToolBrowse);
+  AppUtils.Enable(lDocumentReady and (AppData.NumberOfPrinters > 0),
+    ItemToolPrint, ItemToolPageSetup,
+    ItemMenuPrint, ItemMenuPageSetup);
   AppUtils.Enable(lDocumentReady and lFormAvailable, ItemToolSettings, ItemMenuSettings, ItemPopSettings);
   AppUtils.Enable(lDocumentReady, lDocumentReady and (0 <= StartPage < PageCount), ItemToolCopy);
   AppUtils.Enable(lDocumentReady and (StartPage > 0), ItemToolPrev);
@@ -568,12 +640,16 @@ method CtrlFormReport.ItemToolSettings_Click(sender: System.Object; e: System.Ev
 begin
   if fParamForm <> nil then
     begin
+      fParamForm.BaseFont := GetReportBaseFont;
       if fParamForm.ShowDialog = DialogResult.OK then
         begin
           Report.Parameters := fParamForm.Parameters;
           Report.Format := fParamForm.Format;
           Report.Title := fParamForm.ReportTitle;
-          fFormatter.DefaultFont := fParamForm.SelectedFont;
+          if fParamForm.FontWasReset then
+            fOverrideFont := nil
+          else if fParamForm.FontWasSet and fParamForm.ChangedFont then
+            fOverrideFont := fParamForm.SelectedFont;
           ForceRemake;
           SaveState;
           UpdateForm;
@@ -582,9 +658,14 @@ begin
   if fManagerForm <> nil then
     begin
       fManagerForm.SetForm(DexiReportGroup(Report));
+      fManagerForm.BaseFont := GetReportBaseFont;
       if fManagerForm.ShowDialog = DialogResult.OK then
         begin
           Report.Format := fManagerForm.Format;
+          if fManagerForm.FontWasReset then
+            fOverrideFont := nil
+          else if fManagerForm.FontWasSet and fManagerForm.ChangedFont then
+            fOverrideFont := fManagerForm.SelectedFont;
           if not Model.ReportIsPrimary(Report) and (Report is DexiReportGroup) then
             begin
               Report.Title := fManagerForm.ReportTitle;
@@ -638,6 +719,7 @@ begin
 end;
 
 method CtrlFormReport.ItemMenuCropBitmap_Click(sender: System.Object; e: System.EventArgs);
+const InflatePixels = 3;
 begin
  if not Visible then
     exit;
@@ -647,13 +729,14 @@ begin
     using lBitmap := fFormatter.GetImageAsBitmap(StartPage) do
       begin
         var lCrop := GraphicsUtils.CroppedRectangle(lBitmap);
-        lCrop.Inflate(2, 2);
+        lCrop.Inflate(InflatePixels, InflatePixels);
         using lCroppedBitmap := GraphicsUtils.CropBitmapToRect(lBitmap, lCrop) do
           Clipboard.SetImage(lCroppedBitmap);
       end;
 end;
 
 method CtrlFormReport.ItemMenuCropMetafile_Click(sender: System.Object; e: System.EventArgs);
+const InflatePixels = 5;
 begin
   if not Visible then
     exit;
@@ -670,7 +753,7 @@ begin
               g.DrawImage(lMetafile, 0, 0);
             lCrop := GraphicsUtils.CroppedRectangle(lFullBitmap);
           end;
-        lCrop.Inflate(2, 2);
+        lCrop.Inflate(InflatePixels, InflatePixels);
         using lCroppedMetafile := GraphicsUtils.CropMetafileToRect(lMetafile, lCrop) do
           ClipboardMetafileHelper.PutEnhMetafileOnClipboard(Handle, lCroppedMetafile);
       end;

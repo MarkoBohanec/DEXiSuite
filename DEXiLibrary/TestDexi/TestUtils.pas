@@ -61,6 +61,8 @@ type
     method TestIntArrayMove;
     method TestIntArrayExchange;
     method TestIntArraySubset;
+    method TestIntArrayIsSubset;
+    method TestIntArrayDoOverlap;
     method TestNewFltArray;
     method TestCopyFltArray;
     method TestFltArrayEq;
@@ -1191,6 +1193,100 @@ begin
   lArray := [1, 3, 4, 5, 8];
   lPredicate := Utils.IntArraySelect(lArray, (x) -> ((x mod 2) = 0));
   CheckSubset(lPredicate, [4, 8]);
+end;
+
+method UtilsTest.TestIntArrayIsSubset;
+begin
+  var a1: IntArray := nil;
+  var a2: IntArray := nil;
+  Assert.IsTrue(Utils.IsSubset(a1, a2));
+
+  a1 := nil;
+  a2 := [];
+  Assert.IsTrue(Utils.IsSubset(a1, a2));
+  Assert.IsTrue(Utils.IsSubset(a2, a1));
+
+  a1 := [];
+  a2 := [];
+  Assert.IsTrue(Utils.IsSubset(a1, a2));
+  Assert.IsTrue(Utils.IsSubset(a2, a1));
+
+  a1 := [1];
+  a2 := [];
+  Assert.IsFalse(Utils.IsSubset(a1, a2));
+  Assert.IsTrue(Utils.IsSubset(a2, a1));
+
+  a1 := [1];
+  a2 := [2];
+  Assert.IsFalse(Utils.IsSubset(a1, a2));
+  Assert.IsFalse(Utils.IsSubset(a2, a1));
+
+  a1 := [1];
+  a2 := [2, 1];
+  Assert.IsTrue(Utils.IsSubset(a1, a2));
+  Assert.IsFalse(Utils.IsSubset(a2, a1));
+
+  a1 := [1, 3];
+  a2 := [2, 4];
+  Assert.IsFalse(Utils.IsSubset(a1, a2));
+  Assert.IsFalse(Utils.IsSubset(a2, a1));
+
+  a1 := [1, 2, 3];
+  a2 := [2, 4];
+  Assert.IsFalse(Utils.IsSubset(a1, a2));
+  Assert.IsFalse(Utils.IsSubset(a2, a1));
+
+  a1 := [1, 2, 3];
+  a2 := [1, 3];
+  Assert.IsFalse(Utils.IsSubset(a1, a2));
+  Assert.IsTrue(Utils.IsSubset(a2, a1));
+end;
+
+method UtilsTest.TestIntArrayDoOverlap;
+begin
+  var a1: IntArray := nil;
+  var a2: IntArray := nil;
+  Assert.IsFalse(Utils.DoOverlap(a1, a2));
+
+  a1 := nil;
+  a2 := [];
+  Assert.IsFalse(Utils.DoOverlap(a1, a2));
+  Assert.IsFalse(Utils.DoOverlap(a2, a1));
+
+  a1 := [];
+  a2 := [];
+  Assert.IsFalse(Utils.DoOverlap(a1, a2));
+  Assert.IsFalse(Utils.DoOverlap(a2, a1));
+
+  a1 := [1];
+  a2 := [];
+  Assert.IsFalse(Utils.DoOverlap(a1, a2));
+  Assert.IsFalse(Utils.DoOverlap(a2, a1));
+
+  a1 := [1];
+  a2 := [2];
+  Assert.IsFalse(Utils.DoOverlap(a1, a2));
+  Assert.IsFalse(Utils.DoOverlap(a2, a1));
+
+  a1 := [1];
+  a2 := [2, 1];
+  Assert.IsTrue(Utils.DoOverlap(a1, a2));
+  Assert.IsTrue(Utils.DoOverlap(a2, a1));
+
+  a1 := [1, 3];
+  a2 := [2, 4];
+  Assert.IsFalse(Utils.DoOverlap(a1, a2));
+  Assert.IsFalse(Utils.DoOverlap(a2, a1));
+
+  a1 := [1, 2, 3];
+  a2 := [2, 4];
+  Assert.IsTrue(Utils.DoOverlap(a1, a2));
+  Assert.IsTrue(Utils.DoOverlap(a2, a1));
+
+  a1 := [1, 2, 3];
+  a2 := [1, 3];
+  Assert.IsTrue(Utils.DoOverlap(a1, a2));
+  Assert.IsTrue(Utils.DoOverlap(a2, a1));
 end;
 
 method UtilsTest.TestNewFltArray;

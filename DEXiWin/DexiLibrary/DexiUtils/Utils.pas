@@ -223,6 +223,8 @@ type
     method IntArraySubset(const aArr: IntArray; aIndexCondition: Predicate<Integer>): IntArray;
     method IntArraySubset(const aArr: IntArray; aIndices: IntArray): IntArray;
     method IntArraySubset(const aArr: IntArray; aSelect: BoolArray): IntArray;
+    method IsSubset(aSub, aArr: IntArray): Boolean;
+    method DoOverlap(aArr1, aArr2: IntArray): Boolean;
     method NewFltArray(const aLen: Integer; const aInit: Float := 0.0): FltArray;
     method CopyFltArray(const aArr: FltArray; aPos: Integer := 0; aLen: Integer := -1): FltArray;
     method FltArrayEq(aArr1, aArr2: FltArray): Boolean;
@@ -267,6 +269,8 @@ type
     method FltArrayToStr(const aArray: FltArray; aInvariant: Boolean := true): String;
     method FltArrayToStr(const aArray: FltArray; dec: Integer; aInvariant: Boolean := true): String;
     method StrToFltArray(const s: String; aInvariant: Boolean := true): FltArray;
+
+    method ListToArray(aList: List<Integer>): IntArray;
 
     // COMPARISON
 
@@ -1317,6 +1321,28 @@ begin
       end;
 end;
 
+method Utils.IsSubset(aSub, aArr: IntArray): Boolean;
+begin
+  result := true;
+  for i := low(aSub) to high(aSub) do
+    begin
+      var v := aSub[i];
+      if not IntArrayContains(aArr, v) then
+        exit false;
+    end;
+end;
+
+method Utils.DoOverlap(aArr1, aArr2: IntArray): Boolean;
+begin
+  result := false;
+  for i := low(aArr1) to high(aArr1) do
+    begin
+      var v := aArr1[i];
+      if IntArrayContains(aArr2, v) then
+        exit true;
+    end;
+end;
+
 method Utils.NewFltArray(const aLen: Integer; const aInit: Float := 0.0): FltArray;
 begin
   result := new Float[aLen];
@@ -1688,6 +1714,13 @@ begin
   result := NewFltArray(str.Count);
   for i := low(result) to high(result) do
     result[i] := StrToFlt(str[i], aInvariant);
+end;
+
+method Utils.ListToArray(aList: List<Integer>): IntArray;
+begin
+  result := Utils.NewIntArray(aList.Count);
+  for i := 0 to aList.Count - 1 do
+    result[i] := aList[i];
 end;
 
 {$ENDREGION}

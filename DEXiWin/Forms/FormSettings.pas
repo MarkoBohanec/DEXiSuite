@@ -34,6 +34,7 @@ type
   /// </summary>
   FormSettings = partial public class(System.Windows.Forms.Form)
   private
+    method BtnRptResetFont_Click(sender: System.Object; e: System.EventArgs);
     method BtnGoodColor_Click(sender: System.Object; e: System.EventArgs);
     method BtnBadColor_Click(sender: System.Object; e: System.EventArgs);
     method BtnRptFont_Click(sender: System.Object; e: System.EventArgs);
@@ -84,6 +85,7 @@ type
     property Model: DexiModel read fModel;
     property Settings: DexiSettings read fSettings;
     property ChartParameters: DexiChartParameters read fChartParameters;
+    property RptFont: Font read fRptFont;
   end;
 
 implementation
@@ -673,6 +675,13 @@ begin
       fSettings.ReportFontInfo := new FontData(DlgFont.Font);
       SettingsToRptFonts;
     end;
+end;
+
+method FormSettings.BtnRptResetFont_Click(sender: System.Object; e: System.EventArgs);
+begin
+  var lFontInfo := new FontData(SystemFonts.DefaultFont);
+  fSettings.ReportFontInfo := new FontData(lFontInfo);
+  SettingsToRptFonts;
 end;
 
 method FormSettings.BtnBadColor_Click(sender: System.Object; e: System.EventArgs);

@@ -2,7 +2,7 @@
 //
 // DEXiLibrary, DEXi Decision Modeling Software Library
 //
-// Copyright (C) 2023-2025 Marko Bohanec
+// Copyright (C) 2023-2026 Marko Bohanec
 //
 // DEXiLibrary is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -404,7 +404,7 @@ type
     method SaveToStringList(aAtt: DexiAttribute; var aList: List<String>);
     method SaveAllToStringList(var aList: List<String>);
     method SaveTreeToTabFile(aFileName: String);
-    method SaveToGMLFile(aFileName: String);
+    method SaveToGMLFile(aFileName: String; aNumericId: Boolean := false);
     method SaveToJsonString(aSettings: DexiJsonSettings := nil): String;
     method SaveToJsonFile(aFileName: String; aSettings: DexiJsonSettings := nil);
     method CloneSubtree(aAtt: DexiAttribute): DexiAttribute;
@@ -2631,6 +2631,8 @@ begin
         Settings.Representation :=
           if lItem.Value = 'Elementary' then DexiRptFunctionRepresentation.Elementary
           else if lItem.Value = 'DecisionTree' then DexiRptFunctionRepresentation.DecisionTree
+          else if lItem.Value = 'Bounds' then DexiRptFunctionRepresentation.Bounds
+          else if lItem.Value = 'Domlem' then DexiRptFunctionRepresentation.Domlem
           else DexiRptFunctionRepresentation.Complex;
         Settings.FncComplex := Settings.Representation = DexiRptFunctionRepresentation.Complex;
       end
@@ -2776,6 +2778,8 @@ begin
       result.Representation :=
         if lItem.Value = 'Elementary' then DexiRptFunctionRepresentation.Elementary
         else if lItem.Value = 'DecisionTree' then DexiRptFunctionRepresentation.DecisionTree
+        else if lItem.Value = 'Bounds' then DexiRptFunctionRepresentation.Bounds
+        else if lItem.Value = 'Domlem' then DexiRptFunctionRepresentation.Domlem
         else DexiRptFunctionRepresentation.Complex
     else if lItem.LocalName = 'LOCWEIGHTS' then
       result.WeightsLocal := Utils.StrToBoolean(lItem.Value)
@@ -3309,6 +3313,8 @@ begin
           DexiRptFunctionRepresentation.Elementary: 'Elementary';
           DexiRptFunctionRepresentation.Complex: 'Complex';
           DexiRptFunctionRepresentation.DecisionTree: 'DecisionTree';
+          DexiRptFunctionRepresentation.Bounds: 'Bounds';
+          DexiRptFunctionRepresentation.Domlem: 'Domlem';
           else 'Complex';
         end;
       SetItem.AddElement(new XmlElement withName('REPRESENTATION') Value(s));
@@ -3479,6 +3485,8 @@ begin
           DexiRptFunctionRepresentation.Elementary: 'Elementary';
           DexiRptFunctionRepresentation.Complex: 'Complex';
           DexiRptFunctionRepresentation.DecisionTree: 'DecisionTree';
+          DexiRptFunctionRepresentation.Bounds: 'Bounds';
+          DexiRptFunctionRepresentation.Domlem: 'Domlem';
           else 'Complex';
         end;
       ParItem.AddElement(new XmlElement withName('REPRESENTATION') Value(s));
@@ -3755,7 +3763,16 @@ end;
 /// further processing of graphic sofware (such as yEd Graph Editor).
 /// </summary>
 /// <param name="aFileName">File name.</param>
-method DexiModel.SaveToGMLFile(aFileName: String);
+/// <param name="aNumericId">.</param>
+method DexiModel.SaveToGMLFile(aFileName: String; aNumericId: Boolean := false);
+var lAttributes: DexiAttributeList;
+
+  method NodeID(aAtt: DexiAttribute): String;
+  begin
+    result :=
+      if aNumericId then Utils.IntToStr(lAttributes.IndexOf(aAtt) + 1)
+      else '"' + aAtt.ID + '"';
+  end;
 
   method WriteNodes(aAttributes: DexiAttributeList; sb: StringBuilder);
   begin
@@ -3763,7 +3780,7 @@ method DexiModel.SaveToGMLFile(aFileName: String);
       if lAtt.Link = nil then
         begin
           sb.AppendLine('node [');
-          sb.AppendLine($' id "{lAtt.ID}"');
+          sb.AppendLine($' id {NodeID(lAtt)}');
           sb.AppendLine($' label "{lAtt.Name}"');
           sb.AppendLine(']');
         end;
@@ -3774,8 +3791,8 @@ method DexiModel.SaveToGMLFile(aFileName: String);
    method WriteEdgeTo(aFrom, aTo: DexiAttribute);
     begin
       sb.AppendLine('edge [');
-      sb.AppendLine($' source "{aFrom.ID}"');
-      sb.AppendLine($' target "{aTo.ID}"');
+      sb.AppendLine($' source {NodeID(aFrom)}');
+      sb.AppendLine($' target {NodeID(aTo)}');
       sb.AppendLine(']');
     end;
 
@@ -3789,8 +3806,9 @@ method DexiModel.SaveToGMLFile(aFileName: String);
    end;
 
 begin
-  MakeUniqueAttributeIDs;
-  var lAttributes := Root.CollectInputs;
+  lAttributes := Root.CollectInputs;
+  if not aNumericId then
+    MakeUniqueAttributeIDs;
   using sb := new StringBuilder do
     begin
       sb.AppendLine('graph [');

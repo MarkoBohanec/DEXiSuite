@@ -11,6 +11,9 @@
 // ----------
 // WinTreeDraw.pas implements classes that facilitate drawing trees of attributes in a Windows
 // environment based on tree placement provided by the DEXiLibrary tree-drawing algorithms.
+//
+// DAG extension (2026): drawing of secondary edges (see TreeDraw.pas) when DrawDAG is set;
+// SecondaryPen format setting, which defaults to LinePen.
 // ----------
 
 namespace DexiUtils;
@@ -45,6 +48,7 @@ type
     property Shape: ShapeType read;
     property RoundEdge: Anchor read;
     property LinePen: PenData read;
+    property SecondaryPen: PenData read;
     property NodePen: PenData read;
     property NodeBrush: BrushData read;
   end;
@@ -64,6 +68,7 @@ type
     fFont: Font;
     fFontBrush: BrushData;
     fLinePen: PenData;
+    fSecondaryPen: PenData;  // nil: same as LinePen
     fNodePen: PenData;
     fNodeBrush: BrushData;
     fNodeAlign: HorizontalAlignment;
@@ -92,6 +97,8 @@ type
     method SetFontBrush(aFontBrush: BrushData); virtual;
     method GetLinePen: PenData; virtual;
     method SetLinePen(aLinePen: PenData); virtual;
+    method GetSecondaryPen: PenData; virtual;
+    method SetSecondaryPen(aSecondaryPen: PenData); virtual;
     method GetNodePen: PenData; virtual;
     method SetNodePen(aNodePen: PenData); virtual;
     method GetNodeBrush: BrushData; virtual;
@@ -133,6 +140,7 @@ type
     property Font: Font read GetFont write SetFont;
     property FontBrush: BrushData read GetFontBrush write SetFontBrush;
     property LinePen: PenData read GetLinePen write SetLinePen;
+    property SecondaryPen: PenData read GetSecondaryPen write SetSecondaryPen;
     property NodePen: PenData read GetNodePen write SetNodePen;
     property NodeBrush: BrushData read GetNodeBrush write SetNodeBrush;
     property NodeAlign: HorizontalAlignment read fNodeAlign write SetNodeAlign;
@@ -176,6 +184,8 @@ type
     method DrawLine(aNode: WinTreeDrawNode); virtual;
     method DrawSelection(aNode: WinTreeDrawNode); virtual;
     method DrawNode(aNode: WinTreeDrawNode); virtual;
+    method DrawSecondary; virtual;
+    method DrawSecondaryEdge(aEdge: TreeDrawSecondaryEdge); virtual;
    public
     constructor (aGraphics: Graphics);
     property Graphics: Graphics read fGraphics write fGraphics;
@@ -183,12 +193,15 @@ type
     method Place(aGraphics: Graphics); virtual;
     method Draw(aGraphics: Graphics := nil); virtual;
     method PosPoint(X, Y: Integer): Point;
+    method LevelVector(aDist: Float): Point;
+    method AcrossVector(aDist: Float): Point;
+    method SecondaryPoint(aPoint: TreeDrawPoint): Point;
     method MakeBitmap(aPlace: Boolean := true): Bitmap;
     method MakeMetafile(aPlace: Boolean := true): Metafile;
     method MakeMetafileData: array of Byte;
     method HitTest(X, Y: Integer): TreeDrawNode;
     method DrawShape(aGraphics: Graphics;  aRect: Rectangle; aShape: IShape);
-    method ShapePicture(aShape: IShape; aRect: Rectangle): Bitmap;
+    method ShapePicture(aShape: IShape; aRect: Rectangle; aAsDAG: Boolean := false): Bitmap;
     property WinRoot: WinTreeDrawNode read GetWinRoot;
     property Border: ImgBorder read fBorder write fBorder;
     property BackgroundColor: Color read fBackgroundColor write fBackgroundColor;
@@ -231,6 +244,7 @@ type
     method GetFont: Font; virtual;
     method GetFontBrush: BrushData; virtual;
     method GetLinePen: PenData; virtual;
+    method GetSecondaryPen: PenData; virtual;
     method GetNodePen: PenData; virtual;
     method GetNodeBrush: BrushData; virtual;
     method GetNodeAlign: HorizontalAlignment; virtual;
@@ -259,6 +273,7 @@ type
     method UpPoint: Point;
     method DownPoint(out AX, AY: Integer);
     method DownPoint: Point;
+    method ConnectorPoint(aOffset: Float): Point;
     method MeasureWidth(aText: String): Integer;
     method MeasureHeight(aText: String): Integer;
     property DrawingAlgorithm: WinTreeDrawingAlgorithm read GetWinDrawingAlgorithm;
@@ -275,6 +290,7 @@ type
     property Font: Font read GetFont;
     property FontBrush: BrushData read GetFontBrush;
     property LinePen: PenData read GetLinePen;
+    property SecondaryPen: PenData read GetSecondaryPen;
     property NodePen: PenData read GetNodePen;
     property NodeBrush: BrushData read GetNodeBrush;
     property NodeAlign: HorizontalAlignment read GetNodeAlign;
@@ -343,6 +359,7 @@ begin
   fFont := nil;
   fFontBrush := nil;
   fLinePen := nil;
+  fSecondaryPen := nil;
   fNodePen := nil;
   fNodeBrush :=  nil;
   fParent := nil;
@@ -380,6 +397,7 @@ begin
   fFont := aNodeFormat.Font;
   fFontBrush := BrushData.Copy(aNodeFormat.FontBrush);
   fLinePen := PenData.Copy(aNodeFormat.LinePen);
+  fSecondaryPen := PenData.Copy(aNodeFormat.SecondaryPen);
   fNodePen := PenData.Copy(aNodeFormat.NodePen);
   fNodeBrush := BrushData.Copy(aNodeFormat.NodeBrush);
   fNodeAlign := aNodeFormat.NodeAlign;
@@ -569,6 +587,20 @@ begin
   fLinePen := aLinePen;
   for i := 0 to ChildCount - 1 do
     Child[i].SetLinePen(aLinePen);
+end;
+
+method TreeNodeFormat.GetSecondaryPen: PenData;
+begin
+  result :=
+    if fSecondaryPen = nil then LinePen
+    else fSecondaryPen;
+end;
+
+method TreeNodeFormat.SetSecondaryPen(aSecondaryPen: PenData);
+begin
+  fSecondaryPen := aSecondaryPen;
+  for i := 0 to ChildCount - 1 do
+    Child[i].SetSecondaryPen(aSecondaryPen);
 end;
 
 method TreeNodeFormat.GetNodePen: PenData;
@@ -842,7 +874,7 @@ begin
   end;
 end;
 
-method WinTreeDrawingAlgorithm.ShapePicture(aShape: IShape; aRect: Rectangle): Bitmap;
+method WinTreeDrawingAlgorithm.ShapePicture(aShape: IShape; aRect: Rectangle; aAsDAG: Boolean := false): Bitmap;
 begin
   var lHeight := aRect.Height;
   var lLineBottom := lHeight / 3;
@@ -854,6 +886,9 @@ begin
       lGraphics.DrawLine(lPen, aRect.Width / 2, 0, aRect.Width / 2, lLineBottom);
       const lMargin = 5;
       var lRect := new Rectangle(lMargin, lLineBottom, aRect.Width - 2 * lMargin, 2 * lLineBottom - lMargin);
+      if aAsDAG then
+        using sPen := aShape.SecondaryPen.NewPen do
+          lGraphics.DrawLine(sPen, aRect.Width - 2 * lMargin, 0, 3 * aRect.Width / 4, lLineBottom);
       DrawShape(lGraphics, lRect, aShape);
     end;
 end;
@@ -879,6 +914,8 @@ begin
     fGraphics := aGraphics;
   fGraphics.Clear(fBackgroundColor);
   DrawLine(WinRoot);
+  if DrawDAG then
+    DrawSecondary;
   DrawNode(WinRoot);
 end;
 
@@ -909,6 +946,74 @@ begin
       end;
   end;
   result := new Point(PX, PY);
+end;
+
+method WinTreeDrawingAlgorithm.LevelVector(aDist: Float): Point;
+// Device vector corresponding to distance aDist (unstretched) in the abstract X (along level) direction,
+// taking into account orientation and mirroring
+begin
+  var lDist := if XMirror then -aDist else aDist;
+  var P0 := PosPoint(0, 0);
+  var P1 := PosPoint(1, 0);
+  result := new Point(Math.Round((P1.X - P0.X) * lDist), Math.Round((P1.Y - P0.Y) * lDist));
+end;
+
+method WinTreeDrawingAlgorithm.AcrossVector(aDist: Float): Point;
+// Device vector corresponding to distance aDist (unstretched) in the abstract Y (across levels) direction,
+// taking into account orientation and mirroring
+begin
+  var lDist := if YMirror then -aDist else aDist;
+  var P0 := PosPoint(0, 0);
+  var P1 := PosPoint(0, 1);
+  result := new Point(Math.Round((P1.X - P0.X) * lDist), Math.Round((P1.Y - P0.Y) * lDist));
+end;
+
+method WinTreeDrawingAlgorithm.SecondaryPoint(aPoint: TreeDrawPoint): Point;
+// Device point corresponding to an abstract point of a secondary edge
+begin
+  result := PosPoint(Math.Round(TransX(aPoint.X)), Math.Round(TransY(aPoint.Y)));
+  if aPoint.Offset <> 0.0 then
+    begin
+      var V := LevelVector(aPoint.Offset);
+      result := new Point(result.X + V.X, result.Y + V.Y);
+    end;
+  if aPoint.YOffset <> 0.0 then
+    begin
+      var V := AcrossVector(aPoint.YOffset);
+      result := new Point(result.X + V.X, result.Y + V.Y);
+    end;
+end;
+
+method WinTreeDrawingAlgorithm.DrawSecondary;
+begin
+  AssurePlacement;
+  for i := 0 to SecondaryEdgeCount - 1 do
+    DrawSecondaryEdge(SecondaryEdge[i]);
+end;
+
+method WinTreeDrawingAlgorithm.DrawSecondaryEdge(aEdge: TreeDrawSecondaryEdge);
+begin
+  var lSource := aEdge.Source as WinTreeDrawNode;
+  var lTarget := aEdge.Target as WinTreeDrawNode;
+  if (lSource = nil) or (lTarget = nil) then
+    exit;
+  using lPen := lSource.SecondaryPen.NewPen do
+    begin
+      var P := lSource.ConnectorPoint(aEdge.ConnectorOffset);
+      for each lPoint in aEdge.Points do
+        begin
+          var PP := SecondaryPoint(lPoint);
+          fGraphics.DrawLine(lPen, P, PP);
+          P := PP;
+        end;
+      var PT := lTarget.DownPoint;
+      if aEdge.TargetOffset <> 0.0 then
+        begin
+          var V := LevelVector(aEdge.TargetOffset);
+          PT := new Point(PT.X + V.X, PT.Y + V.Y);
+        end;
+      fGraphics.DrawLine(lPen, P, PT);
+    end;
 end;
 
 method WinTreeDrawingAlgorithm.MakeBitmap(aPlace: Boolean := true): Bitmap;
@@ -1075,6 +1180,17 @@ end;
 method WinTreeDrawNode.DownPoint: Point;
 begin
   result := AnchorPoint(DownAnchor);
+end;
+
+method WinTreeDrawNode.ConnectorPoint(aOffset: Float): Point;
+// Start point of a secondary edge: UpPoint, shifted by aOffset along the node border
+begin
+  result := UpPoint;
+  if aOffset <> 0.0 then
+    begin
+      var V := GetWinDrawingAlgorithm.LevelVector(aOffset);
+      result := new Point(result.X + V.X, result.Y + V.Y);
+    end;
 end;
 
 method WinTreeDrawNode.MeasureWidth(aText: String): Integer;
@@ -1247,6 +1363,11 @@ end;
 method WinTreeDrawNode.GetLinePen: PenData;
 begin
   result := NodeFormat.LinePen;
+end;
+
+method WinTreeDrawNode.GetSecondaryPen: PenData;
+begin
+  result := NodeFormat.SecondaryPen;
 end;
 
 method WinTreeDrawNode.GetNodePen: PenData;

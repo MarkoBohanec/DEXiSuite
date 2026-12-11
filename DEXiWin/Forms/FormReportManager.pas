@@ -80,8 +80,11 @@ type
     property SelectedReportIndex: Integer read fReports.ReportIndex(SelectedReport);
     property Format: DexiReportFormat read CtrlFormat.Format;
     property ReportTitle: String read CtrlFormat.ReportTitle;
+    property BaseFont: Font read CtrlFormat.BaseFont write CtrlFormat.BaseFont;
     property SelectedFont: Font read CtrlFormat.SelectedFont;
     property ChangedFont: Boolean read CtrlFormat.ChangedFont;
+    property FontWasSet: Boolean read CtrlFormat.FontWasSet;
+    property FontWasReset: Boolean read CtrlFormat.FontWasReset;
   end;
 
 implementation
@@ -195,7 +198,7 @@ begin
   ViewReports.SetObjects(fReports.Reports);
   if fReports.RptCount > 0 then
     ViewReports.SelectObject(fReports[0]);
-  CtrlFormat.SetForm(aReports, nil);
+  CtrlFormat.SetForm(aReports);
   CtrlFormat.CanEditTitle := not fModel.ReportIsPrimary(aReports);
   UpdateReportTabs;
   UpdateForm;

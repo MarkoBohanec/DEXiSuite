@@ -2,7 +2,7 @@
 //
 // DEXiLibrary, DEXi Decision Modeling Software Library
 //
-// Copyright (C) 2023-2025 Marko Bohanec
+// Copyright (C) 2023-2026 Marko Bohanec
 //
 // DEXiLibrary is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -41,7 +41,7 @@ type
   public
     const LibraryName = "DEXi Library";
     const Author = "Marko Bohanec";
-    const Copyright = "2023-2025 Marko Bohanec";
+    const Copyright = "2023-2026 Marko Bohanec";
     method MajorVersion: Integer;
     method MinorVersion: Integer;
     method VersionString: String;
@@ -203,7 +203,7 @@ end;
 
 method DexiLibrary.MinorVersion: Integer;
 begin
-  result := 3;
+  result := 4;
 end;
 
 method DexiLibrary.VersionString: String;

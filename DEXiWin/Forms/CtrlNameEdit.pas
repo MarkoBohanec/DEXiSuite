@@ -101,9 +101,15 @@ begin
   inc(fEditLevel);
   try
     if aName <> nil then
-      TextName.Text := aName;
+      begin
+        TextName.Text := aName;
+        TextName.SelectionLength := 0;
+      end;
     if aDescription <> nil then
-      TextDescription.Text := aDescription;
+      begin
+        TextDescription.Text := aDescription;
+        TextDescription.SelectionLength := 0;
+      end;
   finally
     dec(fEditLevel);
   end;

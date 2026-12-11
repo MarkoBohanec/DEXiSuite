@@ -33,6 +33,7 @@ type
   /// </summary>
   FormShapeEdit = public partial class(System.Windows.Forms.Form)
   private
+    method BtnDagColor_Click(sender: System.Object; e: System.EventArgs);
     method BtnNodeLineColor_Click(sender: System.Object; e: System.EventArgs);
     method Edit_ValueChanged(sender: System.Object; e: System.EventArgs);
     method BtnHatchColor_Click(sender: System.Object; e: System.EventArgs);
@@ -41,12 +42,14 @@ type
     fFormText: String;
     fFormatText: String;
     fLinePen: PenData;
+    fDagPen: PenData;
     fNodePen: PenData;
     fNodeBrush: BrushData;
     fRoundEdge: Anchor;
     fDrawing: WinTreeDrawingAlgorithm;
     fFormat: TreeNodeFormat;
     fUpdateLevel := 0;
+    fAsDAG := false;
   protected
     method Dispose(aDisposing: Boolean); override;
     method FormatToData;
@@ -55,8 +58,9 @@ type
     method UpdateForm;
   public
     constructor;
-    method SetForm(aDrawing: WinTreeDrawingAlgorithm; aFormat: TreeNodeFormat; aFormatText: String);
+    method SetForm(aDrawing: WinTreeDrawingAlgorithm; aFormat: TreeNodeFormat; aFormatText: String; aAsDAG: Boolean := false);
     property Format: TreeNodeFormat read fFormat;
+    property AsDAG: Boolean read fAsDAG;
   end;
 
 implementation
@@ -90,7 +94,7 @@ begin
 end;
 {$ENDREGION}
 
-method FormShapeEdit.SetForm(aDrawing: WinTreeDrawingAlgorithm; aFormat: TreeNodeFormat; aFormatText: String);
+method FormShapeEdit.SetForm(aDrawing: WinTreeDrawingAlgorithm; aFormat: TreeNodeFormat; aFormatText: String; aAsDAG: Boolean := false);
 require
   aDrawing <> nil;
   aFormat <> nil;
@@ -99,7 +103,9 @@ begin
   fFormat := new TreeNodeFormat;
   fFormat.Assign(aFormat);
   fFormatText := aFormatText;
+  fAsDAG := aAsDAG;
   fLinePen := new PenData(fFormat.LinePen);
+  fDagPen := new PenData(fFormat.SecondaryPen);
   fNodePen := new PenData(fFormat.NodePen);
   fNodeBrush := new BrushData(fFormat.NodeBrush);
   fRoundEdge := new Anchor(fFormat.RoundEdge);
@@ -113,12 +119,14 @@ begin
   DataToFormat;
   AppUtils.Enable(fFormat.Shape = ShapeType.RoundRect, GrpRounded);
   AppUtils.Enable(not fNodeBrush.IsSolid, BtnHatchColor);
+  GrpDagConnector.Visible := AsDAG;
   fFormat.LinePen := fLinePen;
+  fFormat.SecondaryPen := fDagPen;
   fFormat.NodePen := fNodePen;
   fFormat.NodeBrush := fNodeBrush;
   fFormat.RoundEdge := fRoundEdge;
   GraphicsUtils.SetShapePicture(PicNode,
-    fDrawing.ShapePicture(fFormat, new Rectangle(0, 0, PicNode.Width, PicNode.Height)));
+    fDrawing.ShapePicture(fFormat, new Rectangle(0, 0, PicNode.Width, PicNode.Height), fAsDAG));
 end;
 
 method FormShapeEdit.FormatToData;
@@ -138,6 +146,8 @@ begin
     EditRoundEdgeUnitsVertical.SelectedIndex := ord(fRoundEdge.UnitY);
     EditLineStyle.SelectedIndex := ord(fLinePen.DashStyle);
     EditLineWidth.Value := Math.Round(fLinePen.Width);
+    EditDagStyle.SelectedIndex := ord(fDagPen.DashStyle);
+    EditDagWidth.Value := Math.Round(fDagPen.Width);
     EditNodeLineStyle.SelectedIndex := ord(fNodePen.DashStyle);
     EditNodeLineWidth.Value := Math.Round(fNodePen.Width);
     EditNodeFillStyle.SelectedIndex := fNodeBrush.HatchIndex + 1;
@@ -158,6 +168,8 @@ method FormShapeEdit.DataToFormat;
 begin
   fLinePen.Width := Integer(EditLineWidth.Value);
   fLinePen.DashStyle := DashStyle(EditLineStyle.SelectedIndex);
+  fDagPen.Width := Integer(EditDagWidth.Value);
+  fDagPen.DashStyle := DashStyle(EditDagStyle.SelectedIndex);
   fNodePen.Width := Integer(EditNodeLineWidth.Value);
   fNodePen.DashStyle := DashStyle(EditNodeLineStyle.SelectedIndex);
   fFormat.Shape :=
@@ -187,6 +199,14 @@ begin
   DlgColor.Color := fLinePen.Color;
   if DlgColor.ShowDialog = DialogResult.OK then
     fLinePen.Color := DlgColor.Color;
+  UpdateForm;
+end;
+
+method FormShapeEdit.BtnDagColor_Click(sender: System.Object; e: System.EventArgs);
+begin
+  DlgColor.Color := fDagPen.Color;
+  if DlgColor.ShowDialog = DialogResult.OK then
+    fDagPen.Color := DlgColor.Color;
   UpdateForm;
 end;
 

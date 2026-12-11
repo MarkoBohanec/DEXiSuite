@@ -547,7 +547,7 @@ begin
   self.ChkFunctNumbers.CheckedChanged += new System.EventHandler(self.ChkFunctNumbers_CheckedChanged);
   self.EditFunctRepresentation.DropDownStyle := System.Windows.Forms.ComboBoxStyle.DropDownList;
   self.EditFunctRepresentation.FormattingEnabled := true;
-  self.EditFunctRepresentation.Items.AddRange(array of System.Object(['Elementary rules', 'Complex rules', 'Boundary rules', 'Decision tree']));
+  self.EditFunctRepresentation.Items.AddRange(array of System.Object(['Elementary rules', 'Complex rules', 'Boundary rules', 'Decision tree', 'Decision rules']));
   self.EditFunctRepresentation.Location := new System.Drawing.Point(100, 21);
   self.EditFunctRepresentation.Name := 'EditFunctRepresentation';
   self.EditFunctRepresentation.Size := new System.Drawing.Size(181, 21);

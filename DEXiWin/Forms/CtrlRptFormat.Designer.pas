@@ -14,6 +14,7 @@ type
   CtrlRptFormat = public partial class
   {$REGION Windows Control Designer generated fields}
   private
+    
     PanelTitle: System.Windows.Forms.Panel;
     PanelDecimals: System.Windows.Forms.Panel;
     PanelFont: System.Windows.Forms.Panel;

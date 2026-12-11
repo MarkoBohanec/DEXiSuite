@@ -59,7 +59,7 @@ begin
   self.FileSaveAsDialog.DefaultExt := 'dxi';
   self.FileSaveAsDialog.Filter := 'DEXi Model|*.dxi';
   self.FileSaveAsDialog.Title := 'Save model';
-  self.ExportTreeDialog.Filter := 'GML|*.gml|Tab-Delimited|*.tab';
+  self.ExportTreeDialog.Filter := 'GML (symbolic Ids, for yed)|*.gml|GML (numeric Ids, for dotty)|*.gml|Tab-Delimited|*.tab';
   self.ExportTreeDialog.Title := 'Export tree';
   self.ExportAltDialog.Filter := 'Tab-delimited|*.tab|Comma-separated (CSV)|*.csv|Json (alternatives only, contents according to Settings/Json)|*.json';
   self.ExportAltDialog.Title := 'Export alternatives';

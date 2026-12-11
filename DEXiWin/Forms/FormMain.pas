@@ -370,6 +370,9 @@ begin
               var lPrevSettings := lModel.Settings;
               lModel.Settings := lForm.Settings;
               lModel.ChartParameters := lForm.ChartParameters;
+              var lContext := AppData.ModelContext[lModel];
+              if lContext <> nil then
+                lContext.ReportBaseFont := lForm.RptFont;
               lModel.Modify;
               var lModelForm := AppUtils.ModelForm(lModel);
               if lModelForm <> nil then

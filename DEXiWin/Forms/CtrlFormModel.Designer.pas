@@ -268,7 +268,7 @@ begin
   self.FormMenu.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuEdit, self.ItemMenuView]));
   self.FormMenu.Location := new System.Drawing.Point(0, 0);
   self.FormMenu.Name := 'FormMenu';
-  self.FormMenu.Size := new System.Drawing.Size(1332, 24);
+  self.FormMenu.Size := new System.Drawing.Size(1539, 24);
   self.FormMenu.TabIndex := 0;
   self.FormMenu.Text := 'menuStrip1';
   self.ItemMenuEdit.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.toolStripSeparator18, self.ItemMenuModelDescr, self.ItemMenuAttDescr, self.toolStripSeparator8, self.ItemMenuSearch, self.ItemMenuFindNext, self.toolStripSeparator4, self.ItemMenuCut, self.ItemMenuCopy, self.ItemMenuPaste, self.toolStripSeparator1, self.ItemMenuAddAttribute, self.ItemMenuAddChild, self.ItemMenuDeleteAttribute, self.ItemMenuDuplicateAttribute, self.toolStripSeparator9, self.ItemMenuMoveUp, self.ItemMenuMoveDown, self.toolStripSeparator10, self.ItemMenuScale, self.ItemMenuFunction]));
@@ -495,7 +495,7 @@ begin
   self.FormTool.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolModelDescr, self.ItemToolAttDescr, self.toolStripSeparator5, self.ItemToolCut, self.ItemToolCopy, self.ItemToolPaste, self.toolStripSeparator2, self.ItemToolAddAttribute, self.ItemToolAddChild, self.ItemToolDeleteAttribute, self.ItemToolDuplicateAttribute, self.toolStripSeparator3, self.ItemToolMoveDown, self.ItemToolMoveUp, self.toolStripSeparator7, self.ItemToolExpandAll, self.ItemToolExpandOne, self.ItemToolCollapseAll, self.ItemToolCollapseOne, self.BtnError]));
   self.FormTool.Location := new System.Drawing.Point(0, 24);
   self.FormTool.Name := 'FormTool';
-  self.FormTool.Size := new System.Drawing.Size(1332, 25);
+  self.FormTool.Size := new System.Drawing.Size(1539, 25);
   self.FormTool.TabIndex := 1;
   self.FormTool.Text := 'toolStrip1';
   self.ItemToolModelDescr.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -655,7 +655,7 @@ begin
   self.TreeViewModel.SelectColumnsOnRightClick := false;
   self.TreeViewModel.SelectColumnsOnRightClickBehaviour := BrightIdeasSoftware.ObjectListView.ColumnSelectBehaviour.None;
   self.TreeViewModel.ShowGroups := false;
-  self.TreeViewModel.Size := new System.Drawing.Size(567, 717);
+  self.TreeViewModel.Size := new System.Drawing.Size(567, 716);
   self.TreeViewModel.TabIndex := 2;
   self.TreeViewModel.UseCompatibleStateImageBehavior := false;
   self.TreeViewModel.View := System.Windows.Forms.View.Details;
@@ -814,7 +814,7 @@ begin
   self.ItemPopFindNext.Click += new System.EventHandler(self.ItemMenuFindNext_Click);
   self.FormSplit.Location := new System.Drawing.Point(567, 49);
   self.FormSplit.Name := 'FormSplit';
-  self.FormSplit.Size := new System.Drawing.Size(3, 717);
+  self.FormSplit.Size := new System.Drawing.Size(3, 716);
   self.FormSplit.TabIndex := 3;
   self.FormSplit.TabStop := false;
   self.FormSplit.DoubleClick += new System.EventHandler(self.FormSplit_DoubleClick);
@@ -834,11 +834,11 @@ begin
   self.AttPanel.Dock := System.Windows.Forms.DockStyle.Fill;
   self.AttPanel.Location := new System.Drawing.Point(570, 49);
   self.AttPanel.Name := 'AttPanel';
-  self.AttPanel.Size := new System.Drawing.Size(762, 717);
+  self.AttPanel.Size := new System.Drawing.Size(969, 716);
   self.AttPanel.TabIndex := 4;
   self.BtnEditFunct.Anchor := (System.Windows.Forms.AnchorStyles.Top or System.Windows.Forms.AnchorStyles.Right as System.Windows.Forms.AnchorStyles);
   self.BtnEditFunct.Image := DEXiWin.Properties.Resources.ImgFunction;
-  self.BtnEditFunct.Location := new System.Drawing.Point(720, 216);
+  self.BtnEditFunct.Location := new System.Drawing.Point(927, 216);
   self.BtnEditFunct.Name := 'BtnEditFunct';
   self.BtnEditFunct.Size := new System.Drawing.Size(24, 24);
   self.BtnEditFunct.TabIndex := 11;
@@ -847,7 +847,7 @@ begin
   self.BtnEditFunct.Click += new System.EventHandler(self.ItemMenuEditFunction_Click);
   self.BtnSelectScale.Anchor := (System.Windows.Forms.AnchorStyles.Top or System.Windows.Forms.AnchorStyles.Right as System.Windows.Forms.AnchorStyles);
   self.BtnSelectScale.Image := DEXiWin.Properties.Resources.ImgScaleSelect;
-  self.BtnSelectScale.Location := new System.Drawing.Point(693, 156);
+  self.BtnSelectScale.Location := new System.Drawing.Point(900, 156);
   self.BtnSelectScale.Name := 'BtnSelectScale';
   self.BtnSelectScale.Size := new System.Drawing.Size(24, 24);
   self.BtnSelectScale.TabIndex := 8;
@@ -856,7 +856,7 @@ begin
   self.BtnSelectScale.Click += new System.EventHandler(self.BtnSelectScale_Click);
   self.BtnEditScale.Anchor := (System.Windows.Forms.AnchorStyles.Top or System.Windows.Forms.AnchorStyles.Right as System.Windows.Forms.AnchorStyles);
   self.BtnEditScale.Image := DEXiWin.Properties.Resources.ImgScale;
-  self.BtnEditScale.Location := new System.Drawing.Point(720, 156);
+  self.BtnEditScale.Location := new System.Drawing.Point(927, 156);
   self.BtnEditScale.Name := 'BtnEditScale';
   self.BtnEditScale.Size := new System.Drawing.Size(24, 24);
   self.BtnEditScale.TabIndex := 9;
@@ -865,7 +865,7 @@ begin
   self.BtnEditScale.Click += new System.EventHandler(self.BtnEditScale_Click);
   self.BtnAttDescr.Anchor := (System.Windows.Forms.AnchorStyles.Top or System.Windows.Forms.AnchorStyles.Right as System.Windows.Forms.AnchorStyles);
   self.BtnAttDescr.Image := DEXiWin.Properties.Resources.ImgAttributeDescr;
-  self.BtnAttDescr.Location := new System.Drawing.Point(720, 36);
+  self.BtnAttDescr.Location := new System.Drawing.Point(927, 36);
   self.BtnAttDescr.Name := 'BtnAttDescr';
   self.BtnAttDescr.Size := new System.Drawing.Size(24, 24);
   self.BtnAttDescr.TabIndex := 5;
@@ -936,7 +936,7 @@ begin
   self.ModelSplitter.Dock := System.Windows.Forms.DockStyle.Top;
   self.ModelSplitter.Location := new System.Drawing.Point(0, 0);
   self.ModelSplitter.Name := 'ModelSplitter';
-  self.ModelSplitter.Size := new System.Drawing.Size(762, 3);
+  self.ModelSplitter.Size := new System.Drawing.Size(969, 3);
   self.ModelSplitter.TabIndex := 1;
   self.ModelSplitter.TabStop := false;
   self.ExportTabDialog.DefaultExt := 'dat';
@@ -948,7 +948,7 @@ begin
   self.Controls.Add(self.FormTool);
   self.Controls.Add(self.FormMenu);
   self.Name := 'CtrlFormModel';
-  self.Size := new System.Drawing.Size(1332, 766);
+  self.Size := new System.Drawing.Size(1539, 765);
   self.FormMenu.ResumeLayout(false);
   self.FormMenu.PerformLayout();
   self.FormTool.ResumeLayout(false);

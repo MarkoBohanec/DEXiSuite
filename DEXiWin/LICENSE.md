@@ -4,7 +4,7 @@ DEXiWin
 DEXi Decision Modeling Software
 -------------------------------
 
-Copyright (C) 2023-2025 Department of Knowledge Technologies, Jožef Stefan Institute
+Copyright (C) 2023-2027 Department of Knowledge Technologies, Jožef Stefan Institute
 
 DEXiWin is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

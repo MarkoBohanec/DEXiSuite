@@ -2,7 +2,7 @@
 //
 // DEXiWin, DEXi Decision Modeling Software
 //
-// Copyright (C) 2023-2025 Department of Knowledge Technologies, Jožef Stefan Institute
+// Copyright (C) 2023-2026 Department of Knowledge Technologies, Jožef Stefan Institute
 //
 // DEXiWin is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -32,7 +32,6 @@ uses
 
 // TODO:
 // Add tree to reports as a graphic
-// Saving/loading trees as part of model XML
 
 type
   /// <summary>
@@ -84,6 +83,7 @@ type
     method SetModel(aModel: DexiModel);
     method SetZoomMode(aZoomMode: PreviewZoomMode);
     method SetZoom(aZoom: Float);
+    method UpdateDagTab;
     method UpdateForm;
     method ReDraw(aRestructure: Boolean := true);
     method ZoomChanged;
@@ -155,12 +155,20 @@ begin
   if aModel = nil then
     exit;
   fModel := aModel;
+  fModelStatistics := fModel.Statistics;
   var lModelForm := AppUtils.ModelForm(fModel);
   fDrawing :=
     if (fModel = nil) or (lModelForm = nil) then nil
     else lModelForm.DrawingAlgorithm;
   DrawingToData;
-  SetZoomMode(PreviewZoomMode.FullPage);
+  // TreeSettings: zoom is kept in the drawing, so that it is saved with the model
+  if fDrawing <> nil then
+    begin
+      fZoomMode := fDrawing.ZoomMode;
+      fZoom := fDrawing.Zoom;
+    end
+  else
+    SetZoomMode(PreviewZoomMode.FullPage);
   ZoomChanged;
   UpdateForm;
 end;
@@ -184,6 +192,13 @@ method CtrlFormTree.ZoomChanged;
 begin
   if (fDrawing = nil) or (fUpdateLevel > 0) then
     exit;
+  // TreeSettings: store zoom in the drawing; a changed zoom marks the model modified
+  if (fDrawing.ZoomMode <> fZoomMode) or ((fZoomMode = PreviewZoomMode.Custom) and (fDrawing.Zoom <> fZoom)) then
+    begin
+      fDrawing.ZoomMode := fZoomMode;
+      fDrawing.Zoom := fZoom;
+      Model.Modified := true; // TreeSettings: Model.Modified
+    end;
   var lWidth := fDrawing.BoxWidth;
   var lHeight := fDrawing.BoxHeight;
   case fZoomMode of
@@ -223,6 +238,9 @@ begin
     EditLevelSep.Value := Math.Round(fDrawing.LevelSeparation);
     EditMinLevelSep.Value := Math.Round(fDrawing.MinLevelSeparation);
     ChkMirror.Checked := fDrawing.XMirror;
+    ChkDAG.Checked := fDrawing.DrawDAG;
+    ChkDAG.Enabled := fModelStatistics.LinkedAttributes > 0;
+    ChkRouteDAG.Checked := fDrawing.RouteAdjacent;
     ChkAlignLevels.Checked := fDrawing.AlignLevels;
     ChkAlignParents.Checked := fDrawing.AlignParents = TreeAlignParents.Subtree;
   finally
@@ -244,8 +262,10 @@ begin
   fDrawing.LevelSeparation := Float(EditLevelSep.Value);
   fDrawing.MinLevelSeparation := Float(EditMinLevelSep.Value);
   fDrawing.XMirror := ChkMirror.Checked;
+  fDrawing.DrawDAG := ChkDAG.Checked;
   fDrawing.AlignLevels := ChkAlignLevels.Checked;
   fDrawing.AlignParents := if ChkAlignParents.Checked then TreeAlignParents.Subtree else TreeAlignParents.Descendants;
+  fDrawing.RouteAdjacent := ChkRouteDAG.Checked;
   ReDraw;
   Model.Modified := true;
 end;
@@ -296,6 +316,26 @@ begin
   UpdateForm;
 end;
 
+method CtrlFormTree.UpdateDagTab;
+begin
+  var lTabChange := false;
+  if ChkDAG.Checked and (TabFormat.TabPages[1] <> TabDAG) then
+    begin
+      TabFormat.TabPages.Insert(1, TabDAG);
+      lTabChange := true;
+    end;
+  if not ChkDAG.Checked and (TabFormat.TabPages[1] = TabDAG) then
+    begin
+      TabFormat.TabPages.Remove(TabDAG);
+      lTabChange := true;
+    end;
+  if lTabChange then
+    begin
+      FormatToData;
+      DataToFormat;
+    end;
+end;
+
 method CtrlFormTree.UpdateForm;
 begin
   AppUtils.Enable(fDrawing <> nil, ItemMenuAddReport);
@@ -316,6 +356,7 @@ begin
   AppUtils.Enable(CanCollapseAnySelected, BtnCollapse);
   AppUtils.Enable(CanExpandAnySelected, BtnExpand);
   AppUtils.Enable(ChkTrim.Checked, EditTrim);
+  UpdateDagTab;
 end;
 
 method CtrlFormTree.ReDraw(aRestructure: Boolean := true);
@@ -347,6 +388,7 @@ begin
     fDrawing.Orientation := TreeOrientation.BottomUp;
   ReDraw;
   UpdateForm;
+  Model.Modified := true; // TreeSettings: Model.Modified
 end;
 
 method CtrlFormTree.ItemToolAlgorithm_DropDownItemClicked(sender: System.Object; e: System.Windows.Forms.ToolStripItemClickedEventArgs);
@@ -367,6 +409,7 @@ begin
     fDrawing.DrawMethod := TreeDrawMethod.QP;
   ReDraw;
   UpdateForm;
+  Model.Modified := true; // TreeSettings: Model.Modified
 end;
 
 method CtrlFormTree.ItemToolZoom_DropDownItemClicked(sender: System.Object; e: System.Windows.Forms.ToolStripItemClickedEventArgs);
@@ -439,6 +482,7 @@ end;
 method CtrlFormTree.EditTree_ValueChanged(sender: System.Object; e: System.EventArgs);
 begin
   DataToDrawing;
+  UpdateForm;
 end;
 
 method CtrlFormTree.BtnBackgroundColor_Click(sender: System.Object; e: System.EventArgs);
@@ -461,6 +505,7 @@ begin
   ReDraw(true);
   UpdateForm;
   UpdateNodeFormat;
+  Model.Modified := true; // TreeSettings: Model.Modified
 end;
 
 method CtrlFormTree.BtnExpand_Click(sender: System.Object; e: System.EventArgs);
@@ -469,6 +514,7 @@ begin
   ReDraw(true);
   UpdateForm;
   UpdateNodeFormat;
+  Model.Modified := true; // TreeSettings: Model.Modified
 end;
 
 method CtrlFormTree.NodeFormatClassEnabled(aIdx: Integer): Boolean;
@@ -599,7 +645,7 @@ begin
     fTextPosIndex := 3 * ord(fSelectedFormat.TextYAlign) + ord(fSelectedFormat.TextXAlign);
     UpdatePosLabels;
     GraphicsUtils.SetShapePicture(PicNode,
-      fDrawing.ShapePicture(fSelectedFormat, new Rectangle(0, 0, PicNode.Width, PicNode.Height)));
+      fDrawing.ShapePicture(fSelectedFormat, new Rectangle(0, 0, PicNode.Width, PicNode.Height), ChkDAG.Checked));
   finally
     dec(fUpdateLevel);
   end;
@@ -681,12 +727,13 @@ end;
 method CtrlFormTree.BtnShape_Click(sender: System.Object; e: System.EventArgs);
 begin
   var lForm := AppData.ShapeForm;
-  lForm.SetForm(fDrawing, fSelectedFormat, EditNodeFormat.Text);
+  lForm.SetForm(fDrawing, fSelectedFormat, EditNodeFormat.Text, ChkDAG.Checked);
   if lForm.ShowDialog = DialogResult.OK then
     begin
       var lFormat := lForm.Format;
       fSelectedFormat.Shape := lFormat.Shape;
       fSelectedFormat.LinePen := lFormat.LinePen;
+      fSelectedFormat.SecondaryPen := lFormat.SecondaryPen;
       fSelectedFormat.NodePen := lFormat.NodePen;
       fSelectedFormat.NodeBrush := lFormat.NodeBrush;
       fSelectedFormat.RoundEdge := lFormat.RoundEdge;

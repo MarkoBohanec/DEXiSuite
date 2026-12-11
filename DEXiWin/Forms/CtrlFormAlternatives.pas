@@ -307,33 +307,38 @@ end;
 
 method CtrlFormAlternatives.MakeAltColumns;
 begin
-  if fModel.AltCount <> AltColCount then
-    begin
-      if AltColCount < fModel.AltCount then
-        for i := AltColCount to fModel.AltCount - 1 do
-          begin
-            var lAltCol := new OLVColumn('', 'Alt', Tag := i, DisplayIndex := NonAltColumns + i + 1,
-              IsEditable := false, Groupable := false, Hideable := true, MinimumWidth := 65, Searchable := false, Sortable := false, UseFiltering := false,
-              Width := 65);
-            lAltCol.Renderer := new CompositeAlternativeValueRenderer(i, Settings := fModel:Settings);
-            ViewAlternatives.AllColumns.Add(lAltCol);
-          end
-      else if AltColCount > fModel.AltCount then
-        begin
-          var lDiff := AltColCount - fModel.AltCount;
-          var lIdx := ViewAlternatives.AllColumns.Count;
-          for i := 1 to lDiff do
+  ViewAlternatives.SuspendLayout;
+  try
+    if fModel.AltCount <> AltColCount then
+      begin
+        if AltColCount < fModel.AltCount then
+          for i := AltColCount to fModel.AltCount - 1 do
             begin
-              dec(lIdx);
-              ViewAlternatives.AllColumns[lIdx].Renderer := nil;
-              ViewAlternatives.AllColumns.RemoveAt(lIdx);
-            end;
-        end;
-      ViewAlternatives.RebuildColumns;
-    end;
-  assert(fModel.AltCount = AltColCount);
-  UpdateColumnVisibility;
-  UpdateColumnHeaders;
+              var lAltCol := new OLVColumn('', 'Alt', Tag := i, DisplayIndex := NonAltColumns + i + 1,
+                IsEditable := false, Groupable := false, Hideable := true, MinimumWidth := 65, Searchable := false, Sortable := false, UseFiltering := false,
+                Width := 65);
+              lAltCol.Renderer := new CompositeAlternativeValueRenderer(i, Settings := fModel:Settings);
+              ViewAlternatives.AllColumns.Add(lAltCol);
+            end
+        else if AltColCount > fModel.AltCount then
+          begin
+            var lDiff := AltColCount - fModel.AltCount;
+            var lIdx := ViewAlternatives.AllColumns.Count;
+            for i := 1 to lDiff do
+              begin
+                dec(lIdx);
+                ViewAlternatives.AllColumns[lIdx].Renderer := nil;
+                ViewAlternatives.AllColumns.RemoveAt(lIdx);
+              end;
+          end;
+        ViewAlternatives.RebuildColumns;
+      end;
+    assert(fModel.AltCount = AltColCount);
+    UpdateColumnVisibility;
+    UpdateColumnHeaders;
+  finally
+    ViewAlternatives.ResumeLayout;
+  end;
 end;
 
 method CtrlFormAlternatives.MakeAltViewMenu;

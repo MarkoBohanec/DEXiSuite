@@ -4,7 +4,7 @@ DEXiEval
 Command-line utility for batch DEXi evaluation
 ----------------------------------------------
 
-Copyright (C) 2023-2025 Marko Bohanec
+Copyright (C) 2023-2026 Marko Bohanec
 
 **DEXiEval** is command-line utility program for batch evaluation of decision alternatives using a DEXi model. Basically, DEXiEval reads a DEXi model from a DEXi file and loads alternatives' data from another input file. It evaluates these alternatives and writes the evaluation results to output data files. In one run, DEXiEval can create several output files in different formats.
 

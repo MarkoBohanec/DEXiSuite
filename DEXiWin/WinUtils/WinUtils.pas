@@ -2,7 +2,7 @@
 //
 // DEXiWin, DEXi Decision Modeling Software
 //
-// Copyright (C) 2023-2025 Department of Knowledge Technologies, Jožef Stefan Institute
+// Copyright (C) 2023-2026 Department of Knowledge Technologies, Jožef Stefan Institute
 //
 // DEXiWin is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -11,7 +11,7 @@
 // ----------
 // WinUtils.pas implements classess supporting GUI elements such as colors, fonts, pens and brushes.
 // Two of those, 'ColorData' and 'FontData' extend the platform-independent DEXiLibrary classess
-// 'ColorInfo' andf 'FontInfo', respectively, and connect them with Windows-platform colors and fonts.
+// 'ColorInfo' and 'FontInfo', respectively, and connect them with Windows-platform colors and fonts.
 // Additionally, the class 'GraphicsUtils' implements graphic utilities used in displaying charts.
 // ----------
 
@@ -46,13 +46,16 @@ type FontData = public class (FontInfo)
 type
   PenData = public class
   public
+    class const DefaultPenData = new PenData;
     constructor (aColor: Color := Color.Black; aWidth: Float := 0; aDashStyle: DashStyle := DashStyle.Solid);
     constructor (aColor: ColorInfo; aWidth: Float := 0; aDashStyle: DashStyle := DashStyle.Solid);
     constructor (aWidth: Float; aColor: Color := Color.Black; aDashStyle: DashStyle := DashStyle.Solid);
     constructor (aPenData: PenData);
     constructor (aPen: Pen);
     class method &Copy(aPenData: PenData): PenData;
+    class method FromString(aString: String): PenData;
     method NewPen: Pen; virtual;
+    method ToString: String; override;
     property Color: Color;
     property Width: Float;
     property DashStyle: DashStyle;
@@ -68,7 +71,9 @@ type
     constructor (aBrushData: BrushData);
     constructor (aBrush: Brush);
     class method &Copy(aBrushData: BrushData): BrushData;
+    class method FromString(aString: String): BrushData;
     method NewBrush: Brush; virtual;
+    method ToString: String; override;
     property Color: Color;
     property HatchColor: Color;
     property HatchStyle: nullable HatchStyle;
@@ -187,10 +192,52 @@ begin
     else new PenData(aPenData);
 end;
 
+class method PenData.FromString(aString: String): PenData;
+begin
+  if aString = nil then
+    exit nil;
+  aString := aString + ";;";
+  var lElements := aString.Split(";");
+  var lColorEl := lElements[0];
+  var lColor := Color.Black;
+  if not String.IsNullOrEmpty(lColorEl) then
+    begin
+      var lColorInfo := new ColorInfo(lColorEl);
+      lColor := Color.FromArgb(lColorInfo.ARGB);
+    end;
+  var lWidthEl := lElements[1];
+  var lWidth := 0.0;
+  if not String.IsNullOrEmpty(lWidthEl) then
+    lWidth := Utils.StrToFlt(lWidthEl);
+  var lDashEl := lElements[2];
+  var lDash := DashStyle.Solid;
+  if not String.IsNullOrEmpty(lDashEl) then
+    lDash := DashStyle(Utils.StrToInt(lDashEl));
+  result := new PenData(lColor, lWidth, lDash);
+end;
+
 method PenData.NewPen: Pen;
 begin
   result := new Pen(Color, Width);
   result.DashStyle := DashStyle;
+end;
+
+method PenData.ToString: String;
+begin
+  var lColor := "";
+  if &Color <> Color.Black then
+    begin
+      var lColorInfo := new ColorInfo(&Color.ToArgb);
+      lColor := lColorInfo.AsString;
+    end;
+  var lWidth := "";
+  if not Utils.FloatZero(Width) then
+    lWidth := Utils.FltToStr(Width);
+  var lDash := "";
+  if  DashStyle <> DashStyle.Solid then
+    lDash := Utils.IntToStr(ord(DashStyle));
+  result := lColor + ";" + lWidth + ";" + lDash;
+  result := result.Trim([';']);
 end;
 
 {$ENDREGION}
@@ -245,11 +292,46 @@ begin
     else new BrushData(aBrushData);
 end;
 
+class method BrushData.FromString(aString: String): BrushData;
+begin
+  if aString = nil then
+    exit nil;
+  aString := aString + ";";
+  var lElements := aString.Split(";");
+  var lColorEl := lElements[0];
+  var lColor := Color.Black;
+  if not String.IsNullOrEmpty(lColorEl) then
+    begin
+      var lColorInfo := new ColorInfo(lColorEl);
+      lColor := Color.FromArgb(lColorInfo.ARGB);
+    end;
+  var lHatchEl := lElements[1];
+  var lHatch: nullable HatchStyle := nil;
+  if not String.IsNullOrEmpty(lHatchEl) then
+    lHatch := HatchStyle(Utils.StrToInt(lHatchEl));
+  result := new BrushData(lColor, lHatch);
+end;
+
 method BrushData.NewBrush: Brush;
 begin
   result :=
     if IsSolid then new SolidBrush(Color)
     else new HatchBrush(HatchStyle, HatchColor, Color);
+end;
+
+method BrushData.ToString: String;
+begin
+  var lColor := "";
+  if &Color <> Color.Black then
+    begin
+      var lColorInfo := new ColorInfo(&Color.ToArgb);
+      lColor := lColorInfo.AsString;
+    end;
+  var lHatch := "";
+  if  HatchStyle <> nil then
+    lHatch := Utils.IntToStr(HatchIndex);
+  result := lColor + ";" + lHatch;
+  result := result.Trim([';']);
 end;
 
 {$ENDREGION}

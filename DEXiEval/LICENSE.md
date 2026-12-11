@@ -4,7 +4,7 @@ DEXiEval
 Command-line utility for batch DEXi evaluation
 ----------------------------------------------
 
-Copyright (C) 2023-2025 Marko Bohanec
+Copyright (C) 2023-2026 Marko Bohanec
 
 DEXiEval is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

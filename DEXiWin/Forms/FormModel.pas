@@ -2,7 +2,7 @@
 //
 // DEXiWin, DEXi Decision Modeling Software
 //
-// Copyright (C) 2023-2025 Department of Knowledge Technologies, Jožef Stefan Institute
+// Copyright (C) 2023-2026 Department of Knowledge Technologies, Jožef Stefan Institute
 //
 // DEXiWin is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -50,7 +50,9 @@ type
     fMergedTool: ToolStrip := nil;
     fAltVisibility: AlternativesVisibility;
     fUndoRedo: ModelUndoRedo;
+    fDrawingAlgorithm: DexiTreeDrawingAlgorithm := nil;
   protected
+    method GetDrawingAlgorithm: DexiTreeDrawingAlgorithm;
     method GetFormName: String;
     method ModelStatus: String;
     method NewCtrlRptForm(aReport: DexiReportGroup): ITabReportCtrlForm;
@@ -62,7 +64,8 @@ type
     method Merge(aMenu: MenuStrip; aTool: ToolStrip);
     method MergeMain;
     property Model: DexiModel read fModel;
-    property DrawingAlgorithm := new DexiTreeDrawingAlgorithm(fModel); lazy;
+    property DrawingAlgorithm: DexiTreeDrawingAlgorithm read GetDrawingAlgorithm;
+    property HasDrawingAlgorithm: Boolean read fDrawingAlgorithm <> nil;
     property FormName: String read GetFormName;
     property AltVisibility: AlternativesVisibility read fAltVisibility;
     property TabPages: array of TabPage read ModelTabs.TabPages;
@@ -131,6 +134,7 @@ begin
     // TODO: Add custom disposition code here
     //
     fModel := nil;
+    fDrawingAlgorithm := nil;
     fUndoRedo := nil;
     fMergedMenu := nil;
     fMergedTool := nil;
@@ -142,6 +146,19 @@ end;
 method FormModel.GetFormName: String;
 begin
   result := $"{fModel:Name} [{fModel:FileName}]";
+end;
+
+method FormModel.GetDrawingAlgorithm: DexiTreeDrawingAlgorithm;
+// Created on first use; TreeView settings read from the model file are applied then
+begin
+  if (fDrawingAlgorithm = nil) and (fModel <> nil) then
+    begin
+      fDrawingAlgorithm := new DexiTreeDrawingAlgorithm(fModel);
+      var lHandler := fModel.XmlHandler as AppXmlHandler;
+      if lHandler <> nil then
+        DexiTreeDrawXml.Load(fDrawingAlgorithm, lHandler.TreeViewXml);
+    end;
+  result := fDrawingAlgorithm;
 end;
 
 method FormModel.OpenForm(aModel: DexiModel);
@@ -464,8 +481,9 @@ begin
   if ExportTreeDialog.ShowDialog <> DialogResult.OK then
     exit;
   case ExportTreeDialog.FilterIndex of
-    1: Model.SaveToGMLFile(ExportTreeDialog.FileName);
-    2: Model.SaveTreeToTabFile(ExportTreeDialog.FileName);
+    1: Model.SaveToGMLFile(ExportTreeDialog.FileName, false);
+    2: Model.SaveToGMLFile(ExportTreeDialog.FileName, true);
+    3: Model.SaveTreeToTabFile(ExportTreeDialog.FileName);
   end;
 end;
 

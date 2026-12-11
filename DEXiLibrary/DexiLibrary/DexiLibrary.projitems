@@ -32,5 +32,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)DexiWeights.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)DexiSampler.pas" />
     <Compile Include="$(MSBuildThisFileDirectory)DexiDecomposition.pas" />
+    <Compile Include="$(MSBuildThisFileDirectory)DexiDomlem.pas" />
   </ItemGroup>
 </Project>

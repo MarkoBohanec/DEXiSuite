@@ -1,6 +1,22 @@
 DEXiWin Versions
 ================
 
+Version 1.4
+-----------
+
+Released: 2026-12-11
+
+Version 1.4:
+
+- New functionality:
+  - Decision table representation using DOMLEM decision rules
+  - Model View/TreeView for linked models: Drawing directed acyclic graphs (experimental)
+  - Saving View/TreeView settings to .dxi files
+- Making standard reports with no installed printers
+- Bug and stability fixes:
+  - Font selection for reports
+  - Other minor fixes and adjustments
+
 Version 1.3
 -----------
 

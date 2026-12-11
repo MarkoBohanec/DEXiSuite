@@ -72,7 +72,7 @@ type
   end;
 
 type
-  DexiRptFunctionRepresentation = public enum (Elementary, Complex, Bounds, DecisionTree);
+  DexiRptFunctionRepresentation = public enum (Elementary, Complex, Bounds, DecisionTree, Domlem);
 
 type
   DexiReportParameters = public class (DexiSelection)
@@ -1488,6 +1488,69 @@ var
     NewLine;
   end;
 
+  method WrDomlemRules(aFunct: DexiTabularFunction);
+  var
+    lDomlemTable: DomlemDecisionTable;
+    lLine: RptLine;
+
+    method NewLine;
+    begin
+      lLine := aSection.NewLine;
+    end;
+
+    method OpString(aOp: DomlemCompOp): String;
+    begin
+      result := if aOp = DomlemCompOp.Ge then DexiString.SBetterEq else DexiString.SWorseEq;
+    end;
+
+    method OpString(aDir: DomlemDirection): String;
+    begin
+      result := if aDir = DomlemDirection.Up then DexiString.SBetterEq else DexiString.SWorseEq;
+    end;
+
+    method WrRule(aRule: DomlemRule);
+    begin
+      NewLine;
+      lLine.Wr("if ");
+      if aRule.Count = 0 then
+        lLine.Wr("TRUE")
+      else
+        for each lCondition in aRule.Conditions index x do
+          begin
+            var lAtt := aFunct.ArgAttribute[lCondition.Argument];
+            if x > 0 then
+              lLine.Wr(' and ');
+            lLine.Wr(lAtt.Name);
+            lLine.Wr(' ' + OpString(lCondition.Op) + ' ');
+            lLine.Wr(fScaleStrings.ValueOnScaleComposite(lCondition.Value, lAtt.Scale));
+          end;
+      lLine.Wr(' then ');
+      var lAtt := aFunct.Attribute;
+      lLine.Wr(lAtt.Name);
+      lLine.Wr(' ' + OpString(aRule.Direction) + ' ');
+      lLine.Wr(fScaleStrings.ValueOnScaleComposite(aRule.Outcome, lAtt.Scale));
+      if aRule.Kind = DomlemRuleKind.Possible then
+        lLine.Wr(' [possible]');
+    end;
+
+    method WrRules(aRules: List<DomlemRule>);
+    begin
+      if (aRules = nil) or (length(aRules) = 0) then
+        exit;
+      for each lRule in aRules do
+        WrRule(lRule);
+      NewLine;
+    end;
+
+  begin
+    lDomlemTable := new DomlemDecisionTable(aFunct);
+    lDomlemTable.EnteredOnly := Parameters.FncEnteredOnly;
+    var lArgs := Utils.RangeArray(aFunct.ArgCount, 0);
+    var lRules := DomlemAlgorithm.InduceRules(lDomlemTable, lArgs);
+    WrRules(lRules);
+    NewLine;
+  end;
+
 begin
   if aFunct = nil then
     aFunct := aAtt:Funct;
@@ -1502,6 +1565,11 @@ begin
   if Parameters.Representation = DexiRptFunctionRepresentation.Bounds then
     begin
       WrBoundaryRules(lFunct);
+      exit;
+    end;
+  if Parameters.Representation = DexiRptFunctionRepresentation.Domlem then
+    begin
+      WrDomlemRules(lFunct);
       exit;
     end;
   var lTable := aSection.NewTable('Tabular function');

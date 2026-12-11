@@ -1,7 +1,7 @@
 rem Make DEXiWin portable .zip installation package (to be unpacked at the target machine)
 rem Required: Info zip http://infozip.sourceforge.net/ (or equivalent command-line zip archive maker)
 setlocal
-set Version=_1.3.0.1
+set Version=_1.4.0.1
 set Binary=Release
 if "%1"="D" set Binary=Debug
 set AppSource=D:\DEXiWin\Bin\%Binary

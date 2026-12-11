@@ -366,33 +366,38 @@ end;
 
 method CtrlFormEvaluation.MakeAltColumns;
 begin
-  if fModel.AltCount <> AltColCount then
-    begin
-      if AltColCount < fModel.AltCount then
-        for i := AltColCount to fModel.AltCount - 1 do
-          begin
-            var lAltCol := new OLVColumn('', 'Alt', Tag := i, DisplayIndex := NonAltColumns + i + 1,
-              IsEditable := false, Groupable := false, Hideable := true, MinimumWidth := 65, Searchable := false, Sortable := false, UseFiltering := false,
-              Width := 65);
-            lAltCol.Renderer := new CompositeAlternativeValueRenderer(i, Settings := fModel:Settings);
-            TreeViewEvaluation.AllColumns.Add(lAltCol);
-          end
-      else if AltColCount > fModel.AltCount then
-        begin
-          var lDiff := AltColCount - fModel.AltCount;
-          var lIdx := TreeViewEvaluation.AllColumns.Count;
-          for i := 1 to lDiff do
+  TreeViewEvaluation.SuspendLayout;
+  try
+    if fModel.AltCount <> AltColCount then
+      begin
+        if AltColCount < fModel.AltCount then
+          for i := AltColCount to fModel.AltCount - 1 do
             begin
-              dec(lIdx);
-              TreeViewEvaluation.AllColumns[lIdx].Renderer := nil;
-              TreeViewEvaluation.AllColumns.RemoveAt(lIdx);
-            end;
-        end;
-      TreeViewEvaluation.RebuildColumns;
-    end;
-  assert(fModel.AltCount = AltColCount);
-  UpdateColumnVisibility;
-  UpdateColumnHeaders;
+              var lAltCol := new OLVColumn('', 'Alt', Tag := i, DisplayIndex := NonAltColumns + i + 1,
+                IsEditable := false, Groupable := false, Hideable := true, MinimumWidth := 65, Searchable := false, Sortable := false, UseFiltering := false,
+                Width := 65);
+              lAltCol.Renderer := new CompositeAlternativeValueRenderer(i, Settings := fModel:Settings);
+              TreeViewEvaluation.AllColumns.Add(lAltCol);
+            end
+        else if AltColCount > fModel.AltCount then
+          begin
+            var lDiff := AltColCount - fModel.AltCount;
+            var lIdx := TreeViewEvaluation.AllColumns.Count;
+            for i := 1 to lDiff do
+              begin
+                dec(lIdx);
+                TreeViewEvaluation.AllColumns[lIdx].Renderer := nil;
+                TreeViewEvaluation.AllColumns.RemoveAt(lIdx);
+              end;
+          end;
+        TreeViewEvaluation.RebuildColumns;
+      end;
+    assert(fModel.AltCount = AltColCount);
+    UpdateColumnVisibility;
+    UpdateColumnHeaders;
+  finally
+    TreeViewEvaluation.ResumeLayout;
+  end;
 end;
 
 method CtrlFormEvaluation.MakeAltViewMenu;

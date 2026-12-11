@@ -365,7 +365,7 @@ begin
         var lName1 := lAtts[i1].Name.ToUpper;
         var lName2 := lAtts[i2].Name.ToUpper;
         if lName1.StartsWith('*') and lName2.StartsWith('*') and (lName1 = lName2) then
-            raise new EDexiEvaluationError(String.Format(DexiString.SDexiDynSource), [lName1]);
+            raise new EDexiEvaluationError(String.Format(DexiString.SDexiDynSource, [lName1]));
       end;
   for each lOut in lAtts do
     if lOut.IsAggregate and lOut.Name.StartsWith('*') and (lOut.Scale <> nil) and not lOut.Scale.IsContinuous then
@@ -375,7 +375,7 @@ begin
           if lInp.IsBasicNonLinked and (lInp.Name = lInpName) then
             begin
               if lInp.Scale.Count <> lOut.Scale.Count then
-                raise new EDexiEvaluationError(String.Format(DexiString.SDexiDynIncompatible), [lInp.Name, lOut.Name]);
+                raise new EDexiEvaluationError(String.Format(DexiString.SDexiDynIncompatible, [lInp.Name, lOut.Name]));
               fDynaLinks.Add(new DexiDynaLink(lOut, lInp, LagOf(lInp.Description)));
             end;
       end;

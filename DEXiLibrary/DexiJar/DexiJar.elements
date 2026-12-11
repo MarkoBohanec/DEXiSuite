@@ -28,7 +28,10 @@
     <Reference Include="elements">
       <Private>True</Private>
     </Reference>
-    <Reference Include="rt.jar" />
+    <Reference Include="rt.jar">
+      <HintPath>C:\Program Files\Java\latest\jre-1.8\lib\rt.jar</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="cooper.jar">
       <Private>True</Private>
     </Reference>

@@ -211,7 +211,7 @@ begin
   self.FormMenu.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemMenuEdit, self.ItemMenuAnalysis, self.ItemMenuView]));
   self.FormMenu.Location := new System.Drawing.Point(0, 0);
   self.FormMenu.Name := 'FormMenu';
-  self.FormMenu.Size := new System.Drawing.Size(1307, 24);
+  self.FormMenu.Size := new System.Drawing.Size(1527, 24);
   self.FormMenu.TabIndex := 0;
   self.FormMenu.Text := 'menuStrip1';
   self.ItemMenuEdit.DropDownItems.AddRange(array of System.Windows.Forms.ToolStripItem([self.toolStripSeparator8, self.ItemMenuAltDescr, self.ItemMenuEditValue, self.ItemMenuValueEditor, self.toolStripSeparator18, self.ItemMenuAddAlternativeLeft, self.ItemMenuAddAlternativeRight, self.ItemMenuDeleteAlternative, self.ItemMenuDuplicateAlternative, self.toolStripSeparator10, self.ItemMenuMoveLeft, self.ItemMenuMoveRight, self.toolStripSeparator1, self.ItemMenuCopy, self.ItemMenuPaste]));
@@ -399,7 +399,7 @@ begin
   self.FormTool.Items.AddRange(array of System.Windows.Forms.ToolStripItem([self.ItemToolAltDescr, self.ItemToolEditValue, self.ItemToolValueEditor, self.toolStripSeparator2, self.ItemToolAddAlternativeLeft, self.ItemToolAddAlternativeRight, self.ItemToolDeleteAlternative, self.ItemToolDuplicateAlternative, self.toolStripSeparator3, self.ItemToolMoveLeft, self.ItemToolMoveRight, self.toolStripSeparator7, self.ItemToolExpandAll, self.ItemToolExpandOne, self.ItemToolCollapseAll, self.ItemToolCollapseOne, self.toolStripSeparator17, self.ItemToolCopy, self.ItemToolPaste, self.toolStripSeparator4, self.ItemToolSelExpl, self.ItemToolPlusMinus, self.ItemToolTarget, self.ItemToolCompare, self.ItemToolEvaluateQQ]));
   self.FormTool.Location := new System.Drawing.Point(0, 24);
   self.FormTool.Name := 'FormTool';
-  self.FormTool.Size := new System.Drawing.Size(1307, 25);
+  self.FormTool.Size := new System.Drawing.Size(1527, 25);
   self.FormTool.TabIndex := 1;
   self.FormTool.Text := 'toolStrip1';
   self.ItemToolAltDescr.DisplayStyle := System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -583,7 +583,7 @@ begin
   self.TreeViewEvaluation.SelectColumnsOnRightClick := false;
   self.TreeViewEvaluation.SelectColumnsOnRightClickBehaviour := BrightIdeasSoftware.ObjectListView.ColumnSelectBehaviour.None;
   self.TreeViewEvaluation.ShowGroups := false;
-  self.TreeViewEvaluation.Size := new System.Drawing.Size(1307, 717);
+  self.TreeViewEvaluation.Size := new System.Drawing.Size(1527, 698);
   self.TreeViewEvaluation.TabIndex := 2;
   self.TreeViewEvaluation.UseCellFormatEvents := true;
   self.TreeViewEvaluation.UseCompatibleStateImageBehavior := false;
@@ -641,14 +641,14 @@ begin
   self.ItemPopEditSeparator1.Size := new System.Drawing.Size(199, 6);
   self.ItemPopFullRange.Name := 'ItemPopFullRange';
   self.ItemPopFullRange.Size := new System.Drawing.Size(202, 22);
-  self.ItemPopFullRange.Tag := #48;
+  self.ItemPopFullRange.Tag := '0';
   self.ItemPopFullRange.Text := 'Full range (*)';
   self.ItemPopFullRange.ToolTipText := 'Assing full range set to this value';
   self.ItemPopFullRange.Click += new System.EventHandler(self.ItemPopFullRange_Click);
   self.ItemPopUndefinedValue.Name := 'ItemPopUndefinedValue';
   self.ItemPopUndefinedValue.ShortcutKeys := (System.Windows.Forms.Keys.Control or System.Windows.Forms.Keys.Delete as System.Windows.Forms.Keys);
   self.ItemPopUndefinedValue.Size := new System.Drawing.Size(202, 22);
-  self.ItemPopUndefinedValue.Tag := #48;
+  self.ItemPopUndefinedValue.Tag := '0';
   self.ItemPopUndefinedValue.Text := 'Undefined';
   self.ItemPopUndefinedValue.ToolTipText := 'Declare rule value as undefined';
   self.ItemPopUndefinedValue.Click += new System.EventHandler(self.ItemPopUndefinedValue_Click);
@@ -732,7 +732,7 @@ begin
   self.Controls.Add(self.FormTool);
   self.Controls.Add(self.FormMenu);
   self.Name := 'CtrlFormEvaluation';
-  self.Size := new System.Drawing.Size(1307, 766);
+  self.Size := new System.Drawing.Size(1527, 747);
   self.VisibleChanged += new System.EventHandler(self.CtrlFormEvaluation_VisibleChanged);
   self.FormMenu.ResumeLayout(false);
   self.FormMenu.PerformLayout();

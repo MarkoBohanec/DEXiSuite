@@ -14,8 +14,19 @@ type
   FormShapeEdit = partial class
   {$REGION Windows Form Designer generated fields}
   private
+    BtnDagColor: System.Windows.Forms.Button;
+    LblDagWidth: System.Windows.Forms.Label;
+    EditDagWidth: System.Windows.Forms.NumericUpDown;
+    EditDagStyle: System.Windows.Forms.ComboBox;
+    GrpDagConnector: System.Windows.Forms.GroupBox;
+    
+    
+    
+    
+    LblDagStyle: System.Windows.Forms.Label;
+    GrpLineConnector: System.Windows.Forms.GroupBox;
     EditNodeFillStyle: System.Windows.Forms.ComboBox;
-    groupBox1: System.Windows.Forms.GroupBox;
+    
     BtnLineColor: System.Windows.Forms.Button;
     LblLineWidth: System.Windows.Forms.Label;
     EditLineWidth: System.Windows.Forms.NumericUpDown;
@@ -82,12 +93,18 @@ begin
   self.EditRoundEdgeHorizontal := new System.Windows.Forms.NumericUpDown();
   self.LblEdgeVertical := new System.Windows.Forms.Label();
   self.LblEdgeHorizontal := new System.Windows.Forms.Label();
-  self.groupBox1 := new System.Windows.Forms.GroupBox();
+  self.GrpLineConnector := new System.Windows.Forms.GroupBox();
   self.BtnLineColor := new System.Windows.Forms.Button();
   self.LblLineWidth := new System.Windows.Forms.Label();
   self.EditLineWidth := new System.Windows.Forms.NumericUpDown();
   self.EditLineStyle := new System.Windows.Forms.ComboBox();
   self.LblLinStyle := new System.Windows.Forms.Label();
+  self.GrpDagConnector := new System.Windows.Forms.GroupBox();
+  self.BtnDagColor := new System.Windows.Forms.Button();
+  self.LblDagWidth := new System.Windows.Forms.Label();
+  self.EditDagWidth := new System.Windows.Forms.NumericUpDown();
+  self.EditDagStyle := new System.Windows.Forms.ComboBox();
+  self.LblDagStyle := new System.Windows.Forms.Label();
   self.GrpLine.SuspendLayout();
   (self.EditNodeLineWidth as System.ComponentModel.ISupportInitialize).BeginInit();
   self.GrpFill.SuspendLayout();
@@ -96,8 +113,10 @@ begin
   self.GrpRounded.SuspendLayout();
   (self.EditRoundEdgeVertical as System.ComponentModel.ISupportInitialize).BeginInit();
   (self.EditRoundEdgeHorizontal as System.ComponentModel.ISupportInitialize).BeginInit();
-  self.groupBox1.SuspendLayout();
+  self.GrpLineConnector.SuspendLayout();
   (self.EditLineWidth as System.ComponentModel.ISupportInitialize).BeginInit();
+  self.GrpDagConnector.SuspendLayout();
+  (self.EditDagWidth as System.ComponentModel.ISupportInitialize).BeginInit();
   self.SuspendLayout();
   self.GrpLine.Controls.Add(self.BtnNodeLineColor);
   self.GrpLine.Controls.Add(self.LblNodeLineWidth);
@@ -182,7 +201,7 @@ begin
   self.LblFillStyle.Size := new System.Drawing.Size(30, 13);
   self.LblFillStyle.TabIndex := 0;
   self.LblFillStyle.Text := '&Style';
-  self.PicNode.Location := new System.Drawing.Point(191, 62);
+  self.PicNode.Location := new System.Drawing.Point(191, 144);
   self.PicNode.Name := 'PicNode';
   self.PicNode.Size := new System.Drawing.Size(180, 169);
   self.PicNode.TabIndex := 17;
@@ -244,7 +263,7 @@ begin
   self.GrpRounded.Controls.Add(self.EditRoundEdgeHorizontal);
   self.GrpRounded.Controls.Add(self.LblEdgeVertical);
   self.GrpRounded.Controls.Add(self.LblEdgeHorizontal);
-  self.GrpRounded.Location := new System.Drawing.Point(191, 241);
+  self.GrpRounded.Location := new System.Drawing.Point(191, 361);
   self.GrpRounded.Name := 'GrpRounded';
   self.GrpRounded.Size := new System.Drawing.Size(180, 73);
   self.GrpRounded.TabIndex := 4;
@@ -252,7 +271,7 @@ begin
   self.GrpRounded.Text := 'Rounded edges';
   self.EditRoundEdgeUnitsVertical.DropDownStyle := System.Windows.Forms.ComboBoxStyle.DropDownList;
   self.EditRoundEdgeUnitsVertical.FormattingEnabled := true;
-  self.EditRoundEdgeUnitsVertical.Items.AddRange(array of System.Object(['pix', #37]));
+  self.EditRoundEdgeUnitsVertical.Items.AddRange(array of System.Object(['pix', '%']));
   self.EditRoundEdgeUnitsVertical.Location := new System.Drawing.Point(124, 44);
   self.EditRoundEdgeUnitsVertical.Name := 'EditRoundEdgeUnitsVertical';
   self.EditRoundEdgeUnitsVertical.Size := new System.Drawing.Size(50, 21);
@@ -260,7 +279,7 @@ begin
   self.EditRoundEdgeUnitsVertical.SelectedIndexChanged += new System.EventHandler(self.Edit_ValueChanged);
   self.EditRoundEdgeUnitsHorizontal.DropDownStyle := System.Windows.Forms.ComboBoxStyle.DropDownList;
   self.EditRoundEdgeUnitsHorizontal.FormattingEnabled := true;
-  self.EditRoundEdgeUnitsHorizontal.Items.AddRange(array of System.Object(['pix', #37]));
+  self.EditRoundEdgeUnitsHorizontal.Items.AddRange(array of System.Object(['pix', '%']));
   self.EditRoundEdgeUnitsHorizontal.Location := new System.Drawing.Point(124, 20);
   self.EditRoundEdgeUnitsHorizontal.Name := 'EditRoundEdgeUnitsHorizontal';
   self.EditRoundEdgeUnitsHorizontal.Size := new System.Drawing.Size(50, 21);
@@ -291,17 +310,17 @@ begin
   self.LblEdgeHorizontal.Size := new System.Drawing.Size(54, 13);
   self.LblEdgeHorizontal.TabIndex := 8;
   self.LblEdgeHorizontal.Text := 'Horizontal';
-  self.groupBox1.Controls.Add(self.BtnLineColor);
-  self.groupBox1.Controls.Add(self.LblLineWidth);
-  self.groupBox1.Controls.Add(self.EditLineWidth);
-  self.groupBox1.Controls.Add(self.EditLineStyle);
-  self.groupBox1.Controls.Add(self.LblLinStyle);
-  self.groupBox1.Location := new System.Drawing.Point(12, 12);
-  self.groupBox1.Name := 'groupBox1';
-  self.groupBox1.Size := new System.Drawing.Size(168, 118);
-  self.groupBox1.TabIndex := 0;
-  self.groupBox1.TabStop := false;
-  self.groupBox1.Text := '&Line';
+  self.GrpLineConnector.Controls.Add(self.BtnLineColor);
+  self.GrpLineConnector.Controls.Add(self.LblLineWidth);
+  self.GrpLineConnector.Controls.Add(self.EditLineWidth);
+  self.GrpLineConnector.Controls.Add(self.EditLineStyle);
+  self.GrpLineConnector.Controls.Add(self.LblLinStyle);
+  self.GrpLineConnector.Location := new System.Drawing.Point(12, 12);
+  self.GrpLineConnector.Name := 'GrpLineConnector';
+  self.GrpLineConnector.Size := new System.Drawing.Size(168, 118);
+  self.GrpLineConnector.TabIndex := 0;
+  self.GrpLineConnector.TabStop := false;
+  self.GrpLineConnector.Text := '&Line';
   self.BtnLineColor.Location := new System.Drawing.Point(8, 80);
   self.BtnLineColor.Name := 'BtnLineColor';
   self.BtnLineColor.Size := new System.Drawing.Size(148, 23);
@@ -336,10 +355,56 @@ begin
   self.LblLinStyle.Size := new System.Drawing.Size(30, 13);
   self.LblLinStyle.TabIndex := 0;
   self.LblLinStyle.Text := '&Style';
+  self.GrpDagConnector.Controls.Add(self.BtnDagColor);
+  self.GrpDagConnector.Controls.Add(self.LblDagWidth);
+  self.GrpDagConnector.Controls.Add(self.EditDagWidth);
+  self.GrpDagConnector.Controls.Add(self.EditDagStyle);
+  self.GrpDagConnector.Controls.Add(self.LblDagStyle);
+  self.GrpDagConnector.Location := new System.Drawing.Point(191, 12);
+  self.GrpDagConnector.Name := 'GrpDagConnector';
+  self.GrpDagConnector.Size := new System.Drawing.Size(168, 118);
+  self.GrpDagConnector.TabIndex := 18;
+  self.GrpDagConnector.TabStop := false;
+  self.GrpDagConnector.Text := '&DAG Line';
+  self.BtnDagColor.Location := new System.Drawing.Point(8, 80);
+  self.BtnDagColor.Name := 'BtnDagColor';
+  self.BtnDagColor.Size := new System.Drawing.Size(148, 23);
+  self.BtnDagColor.TabIndex := 4;
+  self.BtnDagColor.Text := 'Color ...';
+  self.BtnDagColor.UseVisualStyleBackColor := true;
+  self.BtnDagColor.Click += new System.EventHandler(self.BtnDagColor_Click);
+  self.LblDagWidth.AutoSize := true;
+  self.LblDagWidth.Location := new System.Drawing.Point(8, 54);
+  self.LblDagWidth.Name := 'LblDagWidth';
+  self.LblDagWidth.Size := new System.Drawing.Size(55, 13);
+  self.LblDagWidth.TabIndex := 2;
+  self.LblDagWidth.Text := 'Line width';
+  self.EditDagWidth.Location := new System.Drawing.Point(106, 50);
+  self.EditDagWidth.Maximum := new System.Decimal(array of System.Int32([20, 0, 0, 0]));
+  self.EditDagWidth.Name := 'EditDagWidth';
+  self.EditDagWidth.Size := new System.Drawing.Size(50, 20);
+  self.EditDagWidth.TabIndex := 3;
+  self.EditDagWidth.Value := new System.Decimal(array of System.Int32([1, 0, 0, 0]));
+  self.EditDagWidth.ValueChanged += new System.EventHandler(self.Edit_ValueChanged);
+  self.EditDagStyle.DropDownStyle := System.Windows.Forms.ComboBoxStyle.DropDownList;
+  self.EditDagStyle.FormattingEnabled := true;
+  self.EditDagStyle.Items.AddRange(array of System.Object(['Solid', 'Dash', 'Dot', 'DashDot', 'DashDotDot']));
+  self.EditDagStyle.Location := new System.Drawing.Point(50, 20);
+  self.EditDagStyle.Name := 'EditDagStyle';
+  self.EditDagStyle.Size := new System.Drawing.Size(106, 21);
+  self.EditDagStyle.TabIndex := 1;
+  self.EditDagStyle.SelectedIndexChanged += new System.EventHandler(self.Edit_ValueChanged);
+  self.LblDagStyle.AutoSize := true;
+  self.LblDagStyle.Location := new System.Drawing.Point(8, 24);
+  self.LblDagStyle.Name := 'LblDagStyle';
+  self.LblDagStyle.Size := new System.Drawing.Size(30, 13);
+  self.LblDagStyle.TabIndex := 0;
+  self.LblDagStyle.Text := 'Style';
   self.AutoScaleDimensions := new System.Drawing.SizeF(6.0, 13.0);
   self.AutoScaleMode := System.Windows.Forms.AutoScaleMode.Font;
   self.ClientSize := new System.Drawing.Size(389, 481);
-  self.Controls.Add(self.groupBox1);
+  self.Controls.Add(self.GrpDagConnector);
+  self.Controls.Add(self.GrpLineConnector);
   self.Controls.Add(self.GrpRounded);
   self.Controls.Add(self.GrpShape);
   self.Controls.Add(self.PicNode);
@@ -364,9 +429,12 @@ begin
   self.GrpRounded.PerformLayout();
   (self.EditRoundEdgeVertical as System.ComponentModel.ISupportInitialize).EndInit();
   (self.EditRoundEdgeHorizontal as System.ComponentModel.ISupportInitialize).EndInit();
-  self.groupBox1.ResumeLayout(false);
-  self.groupBox1.PerformLayout();
+  self.GrpLineConnector.ResumeLayout(false);
+  self.GrpLineConnector.PerformLayout();
   (self.EditLineWidth as System.ComponentModel.ISupportInitialize).EndInit();
+  self.GrpDagConnector.ResumeLayout(false);
+  self.GrpDagConnector.PerformLayout();
+  (self.EditDagWidth as System.ComponentModel.ISupportInitialize).EndInit();
   self.ResumeLayout(false);
 end;
 {$ENDREGION}

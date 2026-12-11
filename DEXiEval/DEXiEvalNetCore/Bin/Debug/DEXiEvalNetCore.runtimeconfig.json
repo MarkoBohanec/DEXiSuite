@@ -1,9 +1,9 @@
 {
   "runtimeOptions": {
-    "tfm": ".NETCoreApp,Version=v9.0",
+    "tfm": ".NETCoreApp,Version=v10.0",
     "framework": {
       "name": "Microsoft.NETCore.App",
-      "version": "9.0.6"
+      "version": "10.0.16"
     }
   }
 }

@@ -45,20 +45,25 @@ type
     fFormat: DexiReportFormat;
     fParameters: DexiReportParameters;
     fReportTitle: String;
-    fOriginalFont: Font;
-    fOriginalFontName: String;
-    fOriginalFontSize: Float;
+    fBaseFont: Font;
     fFont: Font;
     fUpdateLevel: Integer;
+    fFontWasSet: Boolean;
+    fFontWasReset: Boolean;
   protected
     method Dispose(disposing: Boolean); override;
+    method SetFont(aFont: Font);
+    method SetBaseFont(aBaseFont: Font);
   public
     constructor;
     method SetForm(aReport: DexiReport; aParameters: DexiReportParameters := nil; aParametersOnly: Boolean := false);
     method UpdateForm;
     property Format: DexiReportFormat read fFormat;
-    property SelectedFont: Font read fFont;
-    property ChangedFont: Boolean read fFont <> fOriginalFont;
+    property BaseFont: Font read fBaseFont write SetBaseFont;
+    property SelectedFont: Font read fFont write SetFont;
+    property ChangedFont: Boolean read fFont <> fBaseFont;
+    property FontWasSet: Boolean read fFontWasSet;
+    property FontWasReset: Boolean read fFontWasReset;
     property ReportTitle: String read fReportTitle;
     property CanEditTitle: Boolean read EditTitle.Enabled write EditTitle.Enabled;
   end;
@@ -96,6 +101,23 @@ begin
 end;
 {$ENDREGION}
 
+method CtrlRptFormat.SetFont(aFont: Font);
+begin
+  fFont := aFont;
+  fFormat.FontName := fFont.Name;
+  fFormat.FontSize := fFont.Size;
+end;
+
+method CtrlRptFormat.SetBaseFont(aBaseFont: Font);
+begin
+  fBaseFont :=
+    if aBaseFont = nil then ReportManager.ReportFont(fFormat)
+    else aBaseFont;
+  fFontWasReset := false;
+  fFontWasSet := false;
+  UpdateForm;
+end;
+
 method CtrlRptFormat.SetForm(aReport: DexiReport; aParameters: DexiReportParameters := nil; aParametersOnly: Boolean := false);
 require
   aReport <> nil;
@@ -104,10 +126,8 @@ begin
   inc(fUpdateLevel);
   try
     fFormat := new DexiReportFormat(fReport.Format);
-    fOriginalFont := ReportManager.ReportFont(fFormat);
-    fOriginalFontName := fFormat.FontName;
-    fOriginalFontSize := fFormat.FontSize;
-    fFont := fOriginalFont;
+    SetBaseFont(nil);
+    SetFont(fBaseFont);
     fReportTitle := aReport.Title;
     EditTitle.Text := fReportTitle;
     fParameters := aParameters;
@@ -121,10 +141,7 @@ begin
         NumDefDet.Value := fParameters.DefDetDecimals;
         NumDistrib.Value := fParameters.MemDecimals;
       end;
-    if aParametersOnly then
-      begin
-        PanelFont.Visible := false;
-      end;
+    PanelFont.Visible := not aParametersOnly;
   finally
     dec(fUpdateLevel);
   end;
@@ -144,18 +161,18 @@ begin
   using lFontDlg := new FontDialog(Font := fFont) do
     if lFontDlg.ShowDialog =  DialogResult.OK then
       begin
-        fFont := lFontDlg.Font;
-        fFormat.FontName := fFont.Name;
-        fFormat.FontSize := fFont.Size;
+        SetFont(lFontDlg.Font);
+        fFontWasSet := true;
+        fFontWasReset := false;
         UpdateForm;
       end;
 end;
 
 method CtrlRptFormat.BtnResetFont_Click(sender: System.Object; e: System.EventArgs);
 begin
-  fFont := fOriginalFont;
-  fFormat.FontName := fOriginalFontName;
-  fFormat.FontSize := fOriginalFontSize;
+  SetFont(fBaseFont);
+  fFontWasSet := false;
+  fFontWasReset := true;
   UpdateForm;
 end;
 

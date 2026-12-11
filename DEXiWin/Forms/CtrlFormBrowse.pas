@@ -58,6 +58,7 @@ type
     fFormMode: Boolean := false;
   protected
     method Dispose(disposing: Boolean); override;
+    method GetReportBaseFont: Font;
     method SetReport(aReport: DexiReport);
     method SetHtml(aHtml: String);
     method MakeHtml;
@@ -105,23 +106,33 @@ begin
     //
     // TODO: Add custom disposition code here
     //
-    if fParamForm <> nil then
-      begin
-        if not fParamForm.IsDisposed then
-          fParamForm.Dispose;
-        fParamForm := nil;
-      end;
-    if fManagerForm <> nil then
-      begin
-        if not fManagerForm.IsDisposed then
-          fManagerForm.Dispose;
-        fManagerForm := nil;
-      end;
+//    if fParamForm <> nil then
+//      begin
+//        if not fParamForm.IsDisposed then
+//          fParamForm.Dispose;
+//        fParamForm := nil;
+//      end;
+//    if fManagerForm <> nil then
+//      begin
+//        if not fManagerForm.IsDisposed then
+//          fManagerForm.Dispose;
+//        fManagerForm := nil;
+//      end;
+    fParamForm := nil;
+    fManagerForm := nil;
   end;
   inherited Dispose(disposing);
 end;
 
 {$ENDREGION}
+
+method CtrlFormBrowse.GetReportBaseFont: Font;
+begin
+  var lContext := AppData.ModelContext[Report.Model];
+  result :=
+    if lContext <> nil then lContext.ReportBaseFont
+    else nil;
+end;
 
 method CtrlFormBrowse.SetReport(aReport: DexiReport);
 begin
@@ -174,6 +185,7 @@ begin
   FirstEditSeparator.Visible := not fFormMode;
   FirstFileSeparator.Visible := not fFormMode;
   AppUtils.Enable((fParamForm <> nil) or (fManagerForm <> nil), ItemToolSettings, ItemMenuSettings, ItemPopSettings);
+  AppUtils.Enable(AppData.NumberOfPrinters > 0, ItemPopPrint, ItemPopPrintPreview, ItemToolPrintPreview, ItemMenuPrint, ItemMenuPrintPreview);
   AppUtils.UpdateModelForm(self);
   var lAppForm := AppData:AppForm;
   if lAppForm <> nil then
@@ -237,6 +249,7 @@ method CtrlFormBrowse.ItemToolSettings_Click(sender: System.Object; e: System.Ev
 begin
   if fParamForm <> nil then
     begin
+      fParamForm.BaseFont := GetReportBaseFont;
       if fParamForm.ShowDialog = DialogResult.OK then
         begin
           Report.Parameters := fParamForm.Parameters;
@@ -247,6 +260,7 @@ begin
   if fManagerForm <> nil then
     begin
       fManagerForm.SetForm(DexiReportGroup(Report));
+      fManagerForm.BaseFont := GetReportBaseFont;
       if fManagerForm.ShowDialog = DialogResult.OK then
         begin
           Report.Format := fManagerForm.Format;

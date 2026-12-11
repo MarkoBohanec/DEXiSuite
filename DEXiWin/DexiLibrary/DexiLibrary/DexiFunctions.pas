@@ -2,7 +2,7 @@
 //
 // DEXiLibrary, DEXi Decision Modeling Software Library
 //
-// Copyright (C) 2023-2025 Marko Bohanec
+// Copyright (C) 2023-2026 Marko Bohanec
 //
 // DEXiLibrary is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -134,6 +134,7 @@ type
     method CanUseMultilinear: Boolean; virtual;
     method CompareValuesMethod(aValue1, aValue2: DexiValue): DexiValueMethod; virtual;
     method CompareValues(aValue1, aValue2: DexiValue): PrefCompare; virtual;
+    method CompareArgument(aArgument, aValue1, aValue2: Integer): PrefCompare;
     method IsConsistent: Boolean; virtual; abstract;
     method IsActuallyMonotone: Boolean; virtual; abstract;
     method ArgIsSymmetricWith(aArg1, aArg2: Integer): Boolean; virtual; abstract;
@@ -848,6 +849,14 @@ begin
       result := PrefCompare.No
     else if lScale.Order = DexiOrder.Descending then
       result := Values.ReversePrefCompare(result);
+end;
+
+method DexiFunction.CompareArgument(aArgument, aValue1, aValue2: Integer): PrefCompare;
+begin
+  var lScale := ArgAttribute[aArgument]:Scale;
+  result :=
+    if lScale = nil then PrefCompare.No
+    else lScale.Compare(aValue1, aValue2);
 end;
 
 method DexiFunction.SaveToFile(aFileName: String; aSettings: DexiSettings; aAsCsv: Boolean := false);
@@ -1769,9 +1778,10 @@ end;
 method DexiTabularFunction.ArgAffects(aArg: Integer): Boolean;
 begin
   result := false;
-  for i := 0 to Count - 2 do
-    for j := i + 1 to Count - 1 do
-      if CompareRuleValues(j, i) <> PrefCompare.Equal then
+  var lCount := ArgValCount[aArg];
+  for v1 := 0 to lCount - 2 do
+    for v2 := v1 + 1 to lCount - 1 do
+      if not ArgValuePairEqual(aArg, v1, v2) then
         exit true;
 end;
 

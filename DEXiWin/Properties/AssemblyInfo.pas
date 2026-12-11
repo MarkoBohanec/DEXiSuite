@@ -20,7 +20,7 @@ uses
 [assembly: AssemblyTrademark('')]
 [assembly: AssemblyCulture('')]
 //[assembly: AssemblyVersion('1.0.0.1')]
-[assembly: AssemblyVersion('1.3.0.1')]
+[assembly: AssemblyVersion('1.4.0.1')]
 [assembly: NeutralResourcesLanguage('')]
 [assembly: ComVisible(false)]
 

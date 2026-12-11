@@ -1256,7 +1256,7 @@ begin
   self.ChkFunctNumbers.Click += new System.EventHandler(self.EditSettings_ValueChanged);
   self.EditFunctRepresentation.DropDownStyle := System.Windows.Forms.ComboBoxStyle.DropDownList;
   self.EditFunctRepresentation.FormattingEnabled := true;
-  self.EditFunctRepresentation.Items.AddRange(array of System.Object(['Elementary rules', 'Complex rules', 'Boundary rules', 'Decision tree']));
+  self.EditFunctRepresentation.Items.AddRange(array of System.Object(['Elementary rules', 'Complex rules', 'Boundary rules', 'Decision tree', 'Decision rules']));
   self.EditFunctRepresentation.Location := new System.Drawing.Point(97, 21);
   self.EditFunctRepresentation.Name := 'EditFunctRepresentation';
   self.EditFunctRepresentation.Size := new System.Drawing.Size(114, 21);
@@ -1584,6 +1584,7 @@ begin
   self.BtnRptResetFont.TabIndex := 12;
   self.BtnRptResetFont.Text := '&Reset font';
   self.BtnRptResetFont.UseVisualStyleBackColor := true;
+  self.BtnRptResetFont.Click += new System.EventHandler(self.BtnRptResetFont_Click);
   self.BtnRptFont.Location := new System.Drawing.Point(10, 18);
   self.BtnRptFont.Name := 'BtnRptFont';
   self.BtnRptFont.Size := new System.Drawing.Size(70, 23);

@@ -7,7 +7,7 @@
     <OutputType>Library</OutputType>
     <BinaryName>DexiDLL</BinaryName>
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
-    <TargetFramework>.NETFramework4.6.1</TargetFramework>
+    <TargetFramework>.NETFramework4.8</TargetFramework>
     <Name>DexiDLL</Name>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">

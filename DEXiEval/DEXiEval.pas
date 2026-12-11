@@ -2,7 +2,7 @@
 //
 // DEXiEval: Command-line utility for batch DEXi evaluation
 //
-// Copyright (C) 2023-2025 Marko Bohanec
+// Copyright (C) 2023-2026 Marko Bohanec
 //
 // DEXiEval is free software, distributed under terms of the GNU General Public License
 // as published by the Free Software Foundation, either version 3 of the License,
@@ -62,7 +62,7 @@ type
   protected
     RunVersion := '';
     const SoftwareName = 'DEXiEval';
-    const SoftwareVersion = '1.3';
+    const SoftwareVersion = '1.4';
     const LicenseSummary =
       SoftwareName + ' is free software that comes with ABSOLUTELY NO WARRANTY;' + Environment.LineBreak +
                      'see ' + SoftwareName + ' -license for details.';
